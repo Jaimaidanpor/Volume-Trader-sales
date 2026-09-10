@@ -1,6 +1,6 @@
 "use client";
 
-import { openLine, LINE_URL } from "@/lib/openLine";
+import { LINE_URL } from "@/lib/openLine";
 
 import { useEffect, useRef } from "react";
 import { useViewers } from "@/context/ViewerContext";
@@ -79,7 +79,6 @@ export default function UrgencyBar() {
           href={LINE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => openLine(e)}
           className="px-4 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all hover:scale-105"
           style={{ background: "#FFB300", color: "#1A2E1A" }}
         >

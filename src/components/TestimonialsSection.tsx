@@ -1,6 +1,6 @@
 "use client";
 
-import { openLine, LINE_URL } from "@/lib/openLine";
+import { LINE_URL } from "@/lib/openLine";
 
 import { useRef } from "react";
 import { motion, useInView, type Variants } from "framer-motion";
@@ -224,7 +224,6 @@ export default function TestimonialsSection() {
             href={LINE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={(e) => openLine(e)}
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-white font-bold shadow-lg transition-all duration-200"
             style={{
               background: "linear-gradient(135deg, #FFB300 0%, #FFA000 50%, #FFB300 100%)",

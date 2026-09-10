@@ -1,6 +1,6 @@
 "use client";
 
-import { openLine, LINE_URL } from "@/lib/openLine";
+import { LINE_URL } from "@/lib/openLine";
 
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
@@ -101,7 +101,6 @@ export default function FinalCTASection() {
               href={LINE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => openLine(e)}
               className="w-full sm:w-auto inline-flex items-center justify-center px-10 py-5 rounded-full font-bold text-lg sm:text-xl shadow-2xl transition-all duration-200"
               style={{
                 background: "linear-gradient(135deg, #FFB300 0%, #FFA000 50%, #FFB300 100%)",
@@ -125,7 +124,6 @@ export default function FinalCTASection() {
               href={LINE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => openLine(e)}
               className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full font-semibold text-base text-white shadow-lg transition-all duration-200"
               style={{ background: "#06C755" }}
               whileHover={{ scale: 1.04, y: -1 }}

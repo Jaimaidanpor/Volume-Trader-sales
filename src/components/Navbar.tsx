@@ -1,6 +1,6 @@
 "use client";
 
-import { openLine, LINE_URL } from "@/lib/openLine";
+import { LINE_URL } from "@/lib/openLine";
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -57,7 +57,6 @@ export default function Navbar() {
             href={LINE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={(e) => openLine(e)}
             className="px-4 py-2 sm:px-6 sm:py-2.5 rounded-full text-sm font-bold shadow-md hover:shadow-lg transition-all duration-200"
             style={{
               background: "linear-gradient(135deg, #FFB300, #FFA000)",
