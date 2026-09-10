@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ViewerProvider } from "@/context/ViewerContext";
 import FacebookPixel from "@/components/FacebookPixel";
+import OpenInBrowserModal from "@/components/OpenInBrowserModal";
 import { Playfair_Display, Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -45,6 +46,7 @@ export default function RootLayout({
       >
         <FacebookPixel />
         <ViewerProvider>{children}</ViewerProvider>
+        <OpenInBrowserModal />
       </body>
     </html>
   );
