@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { paymentConfig } from "@/lib/payment/config";
+import { missingPaymentEnv, paymentConfig } from "@/lib/payment/config";
 import { ORDER_ID_RE } from "@/lib/payment/orderId";
 import { promptpayQrDataUrl } from "@/lib/payment/qr";
 import { getStore } from "@/lib/payment/store";
@@ -13,7 +13,7 @@ type Ctx = { params: Promise<{ orderId: string }> };
 async function handle(orderId: string, renew: boolean) {
   if (!ORDER_ID_RE.test(orderId)) return NextResponse.json({ error: "not found" }, { status: 404 });
   const cfg = paymentConfig();
-  if (!cfg.promptpayId) return NextResponse.json({ error: "ยังไม่ได้ตั้งค่าพร้อมเพย์" }, { status: 503 });
+  if (!cfg.promptpayId || missingPaymentEnv().length) return NextResponse.json({ error: "ยังไม่ได้ตั้งค่าพร้อมเพย์" }, { status: 503 });
 
   const store = getStore();
   let order = await store.get(orderId);

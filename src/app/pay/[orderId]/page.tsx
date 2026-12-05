@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { paymentConfig } from "@/lib/payment/config";
+import { missingPaymentEnv, paymentConfig } from "@/lib/payment/config";
 import { ORDER_ID_RE } from "@/lib/payment/orderId";
 import { getStore } from "@/lib/payment/store";
 import { toPublicOrder } from "@/lib/payment/types";
@@ -17,6 +17,8 @@ export const dynamic = "force-dynamic";
 export default async function PayPage({ params }: { params: Promise<{ orderId: string }> }) {
   const { orderId } = await params;
   if (!ORDER_ID_RE.test(orderId)) notFound();
+  // ยังไม่ตั้ง env ระบบชำระเงิน → ไม่มีออเดอร์ให้แสดง (กัน 500 จาก store)
+  if (missingPaymentEnv().length) notFound();
   const order = await getStore().get(orderId);
   if (!order) notFound();
 
