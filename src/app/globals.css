@@ -7,8 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-poppins);
-  --font-heading: var(--font-playfair);
+  --font-sans: var(--vt-font-body), system-ui, sans-serif;
+  --font-heading: var(--vt-font-head), serif;
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -47,17 +47,21 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* Brand Color Palette — Green + White */
-  --brand-primary: #1B5E20;
-  --brand-medium: #2E7D32;
-  --brand-light: #4CAF50;
-  --brand-pale: #E8F5E9;
-  --brand-gold: #43A047;
-  --brand-dark: #1A2E1A;
-
-  /* Font families */
-  --font-poppins: var(--font-poppins), "Poppins", sans-serif;
-  --font-playfair: var(--font-playfair), "Playfair Display", serif;
+  /* ───────── VolumeTrader theme — design tokens (Private Bank) ─────────
+     ใช้ได้เป็น utility ของ Tailwind เช่น bg-vt-ink, text-vt-gold-text, border-vt-gold, font-head, font-body
+     หน้า /checkout, /pay (branch feature/promptpay-slipok) ให้ใช้ token + คลาส .vt-btn-gold / .vt-card ด้านล่างตอนรวม branch */
+  --color-vt-ink: #0A2418;      /* พื้นเขียวป่าเข้ม (hero, offer, header) */
+  --color-vt-deep: #061A10;     /* แถบบนสุด / footer */
+  --color-vt-panel: #0F3122;    /* การ์ดบนพื้นเข้ม / ปุ่มเขียว */
+  --color-vt-ivory: #F8F5EE;    /* พื้นหลักโทนงาช้าง */
+  --color-vt-text: #14261C;     /* ตัวอักษรหลักบนพื้นสว่าง */
+  --color-vt-muted: #4A5A50;    /* ตัวอักษรรอง (AA บน ivory/white) */
+  --color-vt-gold: #D9B565;     /* ทอง — ใช้บนพื้นเข้มเท่านั้น */
+  --color-vt-gold-text: #7A5B14;/* ทองเข้มสำหรับตัวอักษรบนพื้นสว่าง (AA) */
+  --color-vt-green: #1F6B3F;    /* เขียวแบรนด์สำหรับตัวอักษรเน้น */
+  --color-vt-cream: #F3E7C6;    /* ตัวอักษรบนพื้นเข้ม */
+  --font-head: var(--vt-font-head), serif;   /* Trirong 600/700 */
+  --font-body: var(--vt-font-body), system-ui, sans-serif; /* Anuphan 400–700 */
 }
 
 :root {
@@ -94,13 +98,6 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  /* Brand CSS Custom Properties — Green + White */
-  --brand-primary: #1B5E20;
-  --brand-medium: #2E7D32;
-  --brand-light: #4CAF50;
-  --brand-pale: #E8F5E9;
-  --brand-gold: #43A047;
-  --brand-dark: #1A2E1A;
 }
 
 @layer base {
@@ -109,57 +106,95 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-poppins), "Poppins", sans-serif;
+    font-family: var(--vt-font-body), system-ui, sans-serif;
   }
   html {
     scroll-behavior: smooth;
   }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
 }
 
-@layer utilities {
-  .font-poppins {
-    font-family: var(--font-poppins), "Poppins", sans-serif;
+/* ───────── VolumeTrader theme — สไตล์ร่วม (.vt-site ครอบทุกหน้า) ───────── */
+.vt-site {
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  font-family: var(--vt-font-body), system-ui, sans-serif;
+}
+.vt-site h1,
+.vt-site h2,
+.vt-site h3,
+.vt-site .font-head {
+  font-family: var(--vt-font-head, var(--vt-font-body)), system-ui, sans-serif;
+}
+.vt-site h1,
+.vt-site h2,
+.vt-site h3 {
+  text-wrap: balance;
+  line-height: var(--vt-head-lh, 1.35);
+}
+.vt-site p,
+.vt-site li {
+  text-wrap: pretty;
+}
+.vt-site .font-body { font-family: var(--vt-font-body), system-ui, sans-serif; }
+.vt-site .nowrap { white-space: nowrap; }
+.vt-site .font-num { font-family: var(--vt-font-num, var(--vt-font-body)), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+/* bg-clip-text: เผื่อพื้นที่บน/ล่างให้สระ-วรรณยุกต์ไทยไม่โดนตัด */
+.vt-site .clip-text {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  padding-block: 0.22em 0.28em;
+  margin-block: -0.22em -0.28em;
+  display: inline-block;
+}
+
+/* <details> FAQ */
+.vt-site details > summary { list-style: none; cursor: pointer; }
+.vt-site details > summary::-webkit-details-marker { display: none; }
+.vt-site details .faq-chevron { transition: transform 0.2s ease; }
+.vt-site details[open] .faq-chevron { transform: rotate(180deg); }
+
+/* อนิเมชันเบาๆ — ปิดเมื่อผู้ใช้ตั้ง prefers-reduced-motion */
+@keyframes vt-pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes vt-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes vt-rise { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+.vt-site .anim-pulse { animation: vt-pulse-dot 1.6s ease-in-out infinite; }
+.vt-site .anim-ticker { animation: vt-ticker 40s linear infinite; }
+.vt-site .anim-rise { transform-origin: bottom; animation: vt-rise 0.9s cubic-bezier(.2,.7,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-site *, .vt-site *::before, .vt-site *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
-  .font-playfair {
-    font-family: var(--font-playfair), "Playfair Display", serif;
-  }
-  .bg-brand-pale {
-    background-color: #E8F5E9;
-  }
-  .bg-brand-light {
-    background-color: #4CAF50;
-  }
-  .bg-brand-medium {
-    background-color: #2E7D32;
-  }
-  .bg-brand-dark {
-    background-color: #1A2E1A;
-  }
-  .text-brand-primary {
-    color: #1B5E20;
-  }
-  .text-brand-medium {
-    color: #2E7D32;
-  }
-  .text-brand-light {
-    color: #4CAF50;
-  }
-  .border-brand-primary {
-    border-color: #1B5E20;
-  }
-  .border-brand-light {
-    border-color: #4CAF50;
-  }
-  .gradient-hero {
-    background: linear-gradient(135deg, #F9FDF9 0%, #E8F5E9 50%, #F1F8E9 100%);
-  }
-  .gradient-lavender {
-    background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
-  }
-  .gradient-green {
-    background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
-  }
-  .gradient-green-light {
-    background: linear-gradient(135deg, #2E7D32 0%, #43A047 100%);
-  }
+  .vt-site .anim-ticker { animation: none !important; }
+}
+
+.vt-site :focus-visible { outline: 3px solid var(--vt-focus, #F5C451); outline-offset: 3px; border-radius: 6px; }
+
+.vt-site section[id] { scroll-margin-top: 72px; }
+.vt-site input, .vt-site input::placeholder { text-rendering: auto; }
+.vt-site { --vt-head-lh: 1.4; }
+
+/* ปุ่ม/การ์ดมาตรฐานของธีม — ใช้ซ้ำในหน้าอื่น (member, checkout, pay) */
+.vt-btn-gold {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  border-radius: 9999px; padding: 1rem 1.75rem; font-weight: 600; color: #0A2418;
+  background: linear-gradient(135deg, #F0D893 0%, #D9B565 45%, #B8923F 100%);
+  box-shadow: 0 10px 30px -10px rgba(217, 181, 101, 0.7);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.vt-btn-gold:hover { transform: translateY(-2px); }
+.vt-btn-gold:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.vt-card {
+  background: #FFFFFF; border-radius: 28px;
+  border: 1px solid rgba(217, 181, 101, 0.35);
+  box-shadow: 0 30px 60px -30px rgba(6, 26, 16, 0.6);
 }

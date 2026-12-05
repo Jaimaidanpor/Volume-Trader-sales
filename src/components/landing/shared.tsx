@@ -1,6 +1,6 @@
 "use client";
 
-// ชิ้นส่วนที่ต้องทำงานฝั่ง client ของหน้า /preview/* — พฤติกรรมเหมือนหน้าแรกจริงทุกอย่าง
+// ชิ้นส่วนที่ต้องทำงานฝั่ง client ของหน้าแรก — พฤติกรรมเหมือนหน้าแรกเดิมทุกอย่าง
 // - ปุ่มสมัครทุกปุ่ม = ลิงก์ https ธรรมดาไป LINE_URL (ห้าม preventDefault / line://)
 // - ปุ่มหลักใน Hero = เลื่อนไป #offer + fbq("trackCustom","HeroCTAClick")
 // - ปุ่มสมัครใน Offer = fbq("track","InitiateCheckout",{currency:"THB",value:5900})

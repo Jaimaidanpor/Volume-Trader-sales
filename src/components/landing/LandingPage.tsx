@@ -1,9 +1,10 @@
-// แบบ A "ตามแบรนด์" — เขียวป่าเข้ม + ทอง + งาช้าง  ลุคสถาบันการเงิน/ไพรเวตแบงก์
+// หน้าแรก (/) — ดีไซน์ "Private Bank": เขียวป่าเข้ม + ทอง + งาช้าง, หัวข้อ Trirong / เนื้อความ Anuphan
+// design tokens อยู่ที่ src/app/globals.css (ส่วน "VolumeTrader theme")
 import Image from "next/image";
 import { ChevronDown, ShieldCheck, Smartphone, Infinity as InfinityIcon, Star, ArrowRight, MessageCircle, Facebook } from "lucide-react";
 import {
   PRICE, FULL_PRICE, TOTAL_VALUE, DISCOUNT_BADGE, SEATS_LEFT, TOTAL_SEATS, YOUTUBE_URL, FACEBOOK_URL,
-  urgency, hero, pain, solution, courses, valueStack, instructor, testimonials, offer, faq, finalCta, footer, navCta,
+  urgency, hero, pain, solution, courses, valueStack, testimonials, offer, faq, finalCta, footer, navCta,
 } from "./data";
 import { LineLink, OfferLineLink, HeroScrollButton, Viewers, YouTubeIcon } from "./shared";
 
@@ -27,6 +28,13 @@ const ghostBtnDark =
 const greenBtn =
   "inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 text-base font-semibold text-white bg-[#0F3122] hover:bg-[#0A2418] transition-colors";
 
+const NAV = [
+  { href: "#courses", label: courses.tag },
+  { href: "#testimonials", label: testimonials.tag },
+  { href: "#offer", label: offer.tag },
+  { href: "#faq", label: faq.tag },
+];
+
 function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
     <p className={`mb-4 flex items-center justify-center gap-3 text-sm font-medium ${dark ? "text-[#D9B565]" : "text-[#7A5B14]"}`}>
@@ -38,12 +46,12 @@ function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?:
 }
 
 function Mark({ size = 36 }: { size?: number }) {
-  return <Image src="/preview/vt-mark.png" alt="" width={size} height={size} className="shrink-0" priority />;
+  return <Image src="/brand/vt-mark.png" alt="" width={size} height={size} className="shrink-0" priority />;
 }
 
-export default function VariantA() {
+export default function LandingPage() {
   return (
-    <div className="vt-preview min-h-screen pb-24 md:pb-0" style={{ background: C.ivory, color: C.text }}>
+    <div className="vt-site min-h-screen pb-24 md:pb-0" style={{ background: C.ivory, color: C.text }}>
       {/* Urgency strip */}
       <div className="bg-[#061A10] text-[#F3E7C6] text-xs sm:text-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 text-center">
@@ -67,6 +75,11 @@ export default function VariantA() {
               VOLUME<span className="text-[#D9B565]"> TRADER</span>
             </span>
           </a>
+          <nav aria-label="เมนูหลัก" className="hidden items-center gap-6 text-sm text-[#CFD8D1] lg:flex">
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href} className="transition-colors hover:text-[#D9B565]">{n.label}</a>
+            ))}
+          </nav>
           <LineLink className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#D9B565]/60 px-5 py-2 text-sm font-medium text-[#F3E7C6] hover:bg-[#D9B565] hover:text-[#0A2418] transition-colors">
             {navCta}
           </LineLink>
@@ -279,40 +292,8 @@ export default function VariantA() {
         </div>
       </section>
 
-      {/* INSTRUCTOR */}
-      <section id="instructor" className="bg-white px-4 py-20 sm:px-6 lg:py-28">
-        <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="relative mx-auto w-full max-w-xs">
-            <div className="aspect-[4/5] rounded-[32px] bg-[radial-gradient(120%_80%_at_50%_0%,#1A4A31,#0A2418)] p-8 text-center text-[#F3EEE0] flex flex-col items-center justify-center">
-              <Mark size={120} />
-              <p className="mt-6 text-xl font-semibold">{instructor.name}</p>
-              <p className="mt-1 text-sm text-[#D9B565]">📈 {instructor.markets}</p>
-            </div>
-          </div>
-          <div>
-            <p className="text-sm font-medium text-[#7A5B14]">{instructor.tag}</p>
-            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{instructor.name}</h2>
-            <div className="mt-5 space-y-3 text-lg leading-relaxed" style={{ color: C.muted }}>
-              <p>{instructor.bio1}</p>
-              <p>{instructor.bio2}</p>
-              <p>{instructor.bio3} {instructor.bio4}</p>
-            </div>
-            <dl className="mt-7 grid grid-cols-3 gap-3">
-              {instructor.stats.map((s) => (
-                <div key={s.label} className="rounded-2xl border border-[#14261C]/10 bg-[#F8F5EE] p-4 text-center">
-                  <dt className="sr-only">{s.label}</dt>
-                  <dd className="text-2xl font-semibold text-[#1F6B3F]" style={{ fontFamily: "var(--vt-font-head)" }}>{s.value}</dd>
-                  <dd className="mt-1 text-xs" style={{ color: C.muted }}>{s.label}</dd>
-                </div>
-              ))}
-            </dl>
-            <LineLink className={`${greenBtn} mt-8`}>{instructor.cta}</LineLink>
-          </div>
-        </div>
-      </section>
-
       {/* TESTIMONIALS */}
-      <section id="testimonials" className="px-4 py-20 sm:px-6 lg:py-28">
+      <section id="testimonials" className="bg-white px-4 py-20 sm:px-6 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <Eyebrow>{testimonials.tag}</Eyebrow>
           <h2 className="text-center text-3xl font-semibold sm:text-4xl lg:text-5xl">{testimonials.h2}</h2>

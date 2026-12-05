@@ -209,30 +209,27 @@ export default function MemberPage() {
 
   return (
     <main
-      className="min-h-screen py-10 px-4 sm:px-6 relative overflow-hidden"
-      style={{ background: "linear-gradient(145deg, #1B5E20 0%, #2E7D32 100%)" }}
+      className="vt-site min-h-screen py-10 px-4 sm:px-6 relative overflow-hidden text-vt-text"
+      style={{ background: "radial-gradient(120% 70% at 85% 0%, #1A4A31 0%, #0A2418 55%, #061A10 100%)" }}
     >
       {/* Decorative blobs */}
       <div
         className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-10 blur-3xl pointer-events-none"
-        style={{ background: "radial-gradient(circle, #A5D6A7, transparent)" }}
+        style={{ background: "radial-gradient(circle, #D9B565, transparent)" }}
       />
       <div
         className="absolute bottom-0 left-0 w-72 h-72 rounded-full opacity-10 blur-3xl pointer-events-none"
-        style={{ background: "radial-gradient(circle, #C8E6C9, transparent)" }}
+        style={{ background: "radial-gradient(circle, #4FA36F, transparent)" }}
       />
 
       <div className="relative max-w-lg mx-auto">
         {/* Logo / back home */}
         <div className="text-center mb-6">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <Image
-              src="/logo.png"
-              alt="Volume Trader"
-              width={120}
-              height={40}
-              className="object-contain mx-auto brightness-0 invert opacity-90"
-            />
+          <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Volume Trader — กลับหน้าหลัก">
+            <Image src="/brand/vt-mark.png" alt="" width={40} height={40} priority />
+            <span className="font-head text-lg font-semibold tracking-[0.18em] text-vt-cream">
+              VOLUME<span className="text-vt-gold"> TRADER</span>
+            </span>
           </Link>
         </div>
 
@@ -242,40 +239,39 @@ export default function MemberPage() {
               key="success"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-3xl p-8 sm:p-10 shadow-2xl text-center"
+              className="vt-card p-8 sm:p-10 text-center"
             >
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 }}
                 className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center text-4xl"
-                style={{ background: "#E8F5E9" }}
+                style={{ background: "#F1ECDF" }}
               >
                 ✅
               </motion.div>
-              <h1 className="font-playfair font-bold text-2xl sm:text-3xl text-brand-primary mb-3">
+              <h1 className="font-head font-bold text-2xl sm:text-3xl text-vt-text mb-3">
                 ลงทะเบียนสำเร็จ!
               </h1>
-              <p className="text-gray-600 mb-2 leading-relaxed">
-                ขอบคุณค่ะ เราได้รับข้อมูลของคุณเรียบร้อยแล้ว 🎉
+              <p className="text-vt-muted mb-2 leading-relaxed">
+                ขอบคุณค่ะ เราได้รับข้อมูลของคุณ<span className="whitespace-nowrap">เรียบร้อยแล้ว 🎉</span>
               </p>
-              <p className="text-gray-600 mb-8 leading-relaxed text-sm">
-                ทีมงานจะตรวจสอบและส่งสิทธิ์เข้าเรียน พร้อม <b>ลิงก์เชิญเข้ากลุ่ม
-                Discord</b> (ห้องเรียน + ห้องวางแผน) ไปที่ <b>Gmail</b> ของคุณ
+              <p className="text-vt-muted mb-8 leading-relaxed text-sm">
+                ทีมงานจะตรวจสอบและส่งสิทธิ์เข้าเรียน พร้อม <b><span className="whitespace-nowrap">ลิงก์เชิญ</span>เข้ากลุ่ม
+                Discord</b> (ห้องเรียน + ห้องวางแผน) <span className="whitespace-nowrap">ไปที่</span> <b>Gmail</b> ของคุณ
                 ภายใน 24 ชั่วโมง
               </p>
               <a
                 href={LINE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-full px-8 py-4 rounded-full font-bold text-base shadow-lg transition-transform hover:scale-[1.02]"
-                style={{ background: "linear-gradient(135deg, #FFB300, #FFA000)", color: "#1A2E1A" }}
+                className="vt-btn-gold w-full px-8 text-base"
               >
                 💬 ติดต่อทีมงานทาง LINE
               </a>
               <Link
                 href="/"
-                className="block mt-4 text-sm text-gray-400 hover:text-brand-medium transition-colors"
+                className="block mt-4 text-sm text-vt-muted hover:text-vt-green transition-colors"
               >
                 ← กลับหน้าหลัก
               </Link>
@@ -286,17 +282,17 @@ export default function MemberPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="bg-white rounded-3xl p-6 sm:p-9 shadow-2xl"
+              className="vt-card p-6 sm:p-9"
             >
               {/* Header */}
               <div className="text-center mb-7">
                 <span
-                  className="inline-block text-xs font-bold tracking-widest uppercase px-4 py-1.5 rounded-full mb-4"
-                  style={{ background: "#E8F5E9", color: "#1B5E20" }}
+                  className="inline-block text-xs font-semibold px-4 py-1.5 rounded-full mb-4"
+                  style={{ background: "#0F3122", color: "#D9B565" }}
                 >
                   โอนเงิน &amp; ลงทะเบียนเข้าเรียน
                 </span>
-                <h1 className="font-playfair font-bold text-2xl sm:text-3xl text-brand-primary leading-tight">
+                <h1 className="font-head font-bold text-2xl sm:text-3xl text-vt-text">
                   ลงทะเบียนเข้าเรียน
                 </h1>
               </div>
@@ -335,13 +331,12 @@ export default function MemberPage() {
                   disabled={status === "loading"}
                   whileHover={status !== "loading" ? { scale: 1.02, y: -2 } : {}}
                   whileTap={status !== "loading" ? { scale: 0.98 } : {}}
-                  className="w-full inline-flex items-center justify-center px-8 py-4 rounded-full font-bold text-base shadow-xl mt-2 disabled:opacity-60 disabled:cursor-not-allowed transition-shadow"
-                  style={{ background: "linear-gradient(135deg, #FFB300, #FFA000)", color: "#1A2E1A" }}
+                  className="vt-btn-gold w-full px-8 text-base mt-2"
                 >
                   {status === "loading" ? "กำลังส่งข้อมูล..." : "ยืนยันลงทะเบียน →"}
                 </motion.button>
 
-                <p className="text-center text-xs text-gray-400 leading-relaxed pt-1">
+                <p className="text-center text-xs text-vt-muted leading-relaxed pt-1">
                   🔒 ข้อมูลของคุณจะถูกเก็บเป็นความลับ ใช้เพื่อการเข้าเรียนเท่านั้น
                 </p>
               </form>
@@ -366,7 +361,7 @@ function FieldInput({
 }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+      <label className="block text-sm font-semibold text-vt-text mb-1.5">
         <span className="mr-1">{field.emoji}</span>
         {field.label}
       </label>
@@ -376,14 +371,14 @@ function FieldInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={field.placeholder}
-        className={`w-full px-4 py-3 rounded-xl border bg-gray-50/60 text-gray-800 text-sm outline-none transition-all focus:bg-white focus:ring-2 ${
+        className={`w-full px-4 py-3 rounded-xl border bg-vt-ivory text-vt-text text-sm outline-none transition-all focus:bg-white focus:ring-2 ${
           error
             ? "border-red-400 focus:ring-red-200"
-            : "border-gray-200 focus:border-brand-light focus:ring-green-100"
+            : "border-[#14261C]/15 focus:border-vt-gold focus:ring-[#D9B565]/30"
         }`}
       />
       {field.hint && !error && (
-        <p className="text-xs text-gray-400 mt-1">{field.hint}</p>
+        <p className="text-xs text-vt-muted mt-1">{field.hint}</p>
       )}
       {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
     </div>
@@ -407,13 +402,13 @@ function BankInfo() {
   return (
     <div
       className="rounded-2xl p-4 sm:p-5"
-      style={{ background: "#E8F5E9", border: "1px solid #A5D6A7" }}
+      style={{ background: "#F8F5EE", border: "1px solid rgba(217,181,101,0.5)" }}
     >
       {/* Discount badge */}
       <div className="flex items-center justify-center mb-3">
         <span
           className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full"
-          style={{ background: "#1B5E20", color: "#FFD54F" }}
+          style={{ background: "#0F3122", color: "#D9B565" }}
         >
           🎉 คุณได้รับส่วนลดพิเศษ -{PRICE_OFF}%
         </span>
@@ -422,52 +417,52 @@ function BankInfo() {
       {/* Amount block */}
       <div className="bg-white rounded-2xl px-4 py-4 text-center shadow-sm mb-4">
         <div className="flex items-center justify-center gap-2 mb-1">
-          <span className="text-sm text-gray-400 line-through">
+          <span className="text-sm text-vt-muted line-through">
             ฿ {baht(PRICE.full)}
           </span>
           <span
             className="text-xs font-bold px-2 py-0.5 rounded-full"
-            style={{ background: "#FFF3E0", color: "#E65100" }}
+            style={{ background: "#F1ECDF", color: "#7A5B14" }}
           >
             ประหยัด ฿ {baht(PRICE_SAVE)}
           </span>
         </div>
-        <p className="text-xs text-gray-500">ยอดที่ต้องโอนวันนี้</p>
+        <p className="text-xs text-vt-muted">ยอดที่ต้องโอนวันนี้</p>
         <p
-          className="font-playfair font-bold text-4xl sm:text-5xl leading-tight"
-          style={{ color: "#F57F17" }}
+          className="font-head font-bold text-4xl sm:text-5xl leading-tight"
+          style={{ color: "#7A5B14" }}
         >
           ฿ {baht(PRICE.pay)}
         </p>
-        <p className="text-xs text-brand-medium font-medium mt-0.5">
+        <p className="text-xs text-vt-green font-medium mt-0.5">
           ชำระครั้งเดียว • เรียนได้ตลอดชีพ
         </p>
       </div>
 
       {/* Bank details */}
-      <p className="text-xs font-bold tracking-wide text-brand-primary mb-2">
+      <p className="text-xs font-bold text-vt-text mb-2">
         💳 โอนมาที่บัญชีนี้ได้เลยค่ะ
       </p>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm text-gray-500">{BANK.name}</p>
-          <p className="font-bold text-lg text-brand-primary tabular-nums tracking-wide">
+          <p className="text-sm text-vt-muted">{BANK.name}</p>
+          <p className="font-bold text-lg text-vt-green tabular-nums tracking-wide">
             {BANK.accountNo}
           </p>
-          <p className="text-sm text-gray-600">ชื่อบัญชี: {BANK.accountName}</p>
+          <p className="text-sm text-vt-muted">ชื่อบัญชี: {BANK.accountName}</p>
         </div>
 
         <button
           type="button"
           onClick={copyAccount}
           className="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold shadow-sm transition-transform active:scale-95"
-          style={{ background: "#1B5E20", color: "#fff" }}
+          style={{ background: "#0F3122", color: "#fff" }}
         >
           {copied ? "✓ คัดลอกแล้ว" : "คัดลอกเลขบัญชี"}
         </button>
       </div>
 
-      <p className="text-xs text-gray-500 mt-3 leading-relaxed">
+      <p className="text-xs text-vt-muted mt-3 leading-relaxed">
         โอนแล้วแคปหน้าจอสลิป แล้วแนบด้านล่าง พร้อมกรอกข้อมูลเพื่อรับสิทธิ์เข้าเรียนค่ะ
       </p>
     </div>
@@ -491,7 +486,7 @@ function SlipUpload({
 }) {
   return (
     <div id="field-slip" style={{ scrollMarginTop: "1.5rem" }}>
-      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+      <label className="block text-sm font-semibold text-vt-text mb-1.5">
         <span className="mr-1">🧾</span>
         แนบสลิปการโอนเงิน
       </label>
@@ -499,7 +494,7 @@ function SlipUpload({
       {slip ? (
         <div
           className={`rounded-xl border p-3 flex items-center gap-3 ${
-            error ? "border-red-400" : "border-green-200 bg-green-50/40"
+            error ? "border-red-400" : "border-[#D9B565]/50 bg-vt-ivory"
           }`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -509,10 +504,10 @@ function SlipUpload({
             className="w-16 h-16 rounded-lg object-cover border border-gray-200 shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-gray-700 truncate">
+            <p className="text-sm font-medium text-vt-text truncate">
               {slipName || "สลิปการโอนเงิน"}
             </p>
-            <p className="text-xs text-green-600">✅ แนบรูปเรียบร้อย</p>
+            <p className="text-xs text-vt-green">✅ แนบรูปเรียบร้อย</p>
           </div>
           <button
             type="button"
@@ -527,7 +522,7 @@ function SlipUpload({
           className={`flex flex-col items-center justify-center gap-1.5 w-full py-6 px-4 rounded-xl border-2 border-dashed cursor-pointer transition-colors ${
             error
               ? "border-red-400 bg-red-50/40"
-              : "border-gray-300 hover:border-brand-light hover:bg-green-50/40"
+              : "border-[#14261C]/25 hover:border-vt-gold hover:bg-vt-ivory"
           }`}
         >
           <input
@@ -537,14 +532,14 @@ function SlipUpload({
             onChange={(e) => onSelect(e.target.files?.[0])}
           />
           {busy ? (
-            <span className="text-sm text-gray-500">กำลังประมวลผลรูป...</span>
+            <span className="text-sm text-vt-muted">กำลังประมวลผลรูป...</span>
           ) : (
             <>
               <span className="text-2xl">📤</span>
-              <span className="text-sm font-medium text-gray-600">
+              <span className="text-sm font-medium text-vt-muted">
                 แตะเพื่อเลือกรูปสลิป
               </span>
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-vt-muted">
                 รองรับ JPG / PNG (ระบบจะย่อรูปให้อัตโนมัติ)
               </span>
             </>
@@ -555,7 +550,7 @@ function SlipUpload({
       {error ? (
         <p className="text-xs text-red-500 mt-1">{error}</p>
       ) : (
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-vt-muted mt-1">
           แนบรูปหลักฐานการโอนเงินเพื่อยืนยันการสมัคร
         </p>
       )}

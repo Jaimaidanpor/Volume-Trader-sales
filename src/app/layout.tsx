@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import { ViewerProvider } from "@/context/ViewerContext";
 import FacebookPixel from "@/components/FacebookPixel";
-import { Playfair_Display, Poppins } from "next/font/google";
+import { Anuphan, Trirong } from "next/font/google";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+// ฟอนต์ทั้งไซต์: หัวข้อ Trirong (มีหัว) + เนื้อความ Anuphan — โหลดเฉพาะ weight ที่ใช้จริง
+const trirong = Trirong({
+  variable: "--vt-font-head",
+  subsets: ["thai", "latin"],
+  weight: ["600", "700"],
   display: "swap",
 });
 
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+const anuphan = Anuphan({
+  variable: "--vt-font-body",
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -39,9 +40,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th">
+    <html lang="th" data-scroll-behavior="smooth">
       <body
-        className={`${playfair.variable} ${poppins.variable} font-poppins antialiased`}
+        className={`${trirong.variable} ${anuphan.variable} font-sans antialiased`}
       >
         <FacebookPixel />
         <ViewerProvider>{children}</ViewerProvider>
