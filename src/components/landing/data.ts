@@ -302,7 +302,7 @@ export const finalCta = {
   highlight2: "เข้าถึงได้ทันที\u2060หลัง\u2060ชำระ",
   cta: "เริ่มเรียน Volume Profile วันนี้เลย\u00A0→",
   priceTerms: ["ชำระครั้งเดียว", "เรียนตลอดชีพ"],
-  lineCta: "สมัครผ่าน LINE",
+  lineCta: "สอบถามผ่าน LINE",
   reassurance: ["✅ ไม่มีความเสี่ยง", "✅ เรียนได้ทุกที่ทุกเวลา", "✅ ดูซ้ำได้ไม่จำกัด", "✅ มี Community คอยช่วย"],
 };
 

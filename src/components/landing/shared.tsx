@@ -2,7 +2,7 @@
 
 // ชิ้นส่วนที่ต้องทำงานฝั่ง client ของหน้าแรก — พฤติกรรมเหมือนหน้าแรกเดิมทุกอย่าง
 // - ปุ่มสมัครทุกปุ่ม (รวม sticky bar มือถือ) = MemberLink → /member (หน้าโอนเงิน + แนบสลิป) ในแท็บเดิม
-// - ปุ่มติดต่อ/สอบถามทาง LINE (FAQ "ติดต่อผ่าน LINE", Final CTA "สมัครผ่าน LINE", footer) = LineLink → LINE_URL
+// - ปุ่มติดต่อ/สอบถามทาง LINE (FAQ "ติดต่อผ่าน LINE", Final CTA "สอบถามผ่าน LINE", footer) = LineLink → LINE_URL
 //   (ลิงก์ https ธรรมดา ห้าม preventDefault / line://)
 // - ปุ่มหลักใน Hero = เลื่อนไป #offer + fbq("trackCustom","HeroCTAClick")
 // - ปุ่มสมัครใน Offer = OfferMemberLink + fbq("track","InitiateCheckout",{currency:"THB",value:5900})
