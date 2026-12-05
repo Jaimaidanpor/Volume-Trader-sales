@@ -7,6 +7,7 @@ import { LINE_URL } from "@/lib/openLine";
 import { valueStack } from "@/components/landing/data";
 import { PaymentShell, PaymentSteps } from "@/components/payment/PaymentShell";
 import CheckoutForm from "./CheckoutForm";
+import { DiscountProvider, SummaryPayable } from "./DiscountContext";
 
 export const metadata: Metadata = {
   title: "สมัครเรียน & ชำระเงิน — Volume Trader",
@@ -32,6 +33,7 @@ export default function CheckoutPage() {
         </p>
       )}
 
+      <DiscountProvider>
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_1.1fr] lg:gap-8">
         {/* สรุปคำสั่งซื้อ */}
         <section className="rounded-[28px] border border-[#D9B565]/30 bg-[linear-gradient(160deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] p-6 text-[#E8EDE8] shadow-2xl backdrop-blur-sm sm:p-8">
@@ -62,12 +64,8 @@ export default function CheckoutPage() {
                 </span>
               </div>
             )}
-            <div className="flex items-end justify-between border-t border-white/10 pt-3">
-              <span className="font-semibold text-vt-cream">ยอดชำระ</span>
-              <span className="font-head text-4xl font-bold leading-none text-vt-gold" data-testid="checkout-price">
-                {formatBaht(course.price)}
-              </span>
-            </div>
+            {/* แถวโค้ดส่วนลด + ยอดชำระ — อัปเดตตามโค้ดที่ใช้ในฟอร์ม (DiscountContext) */}
+            <SummaryPayable price={course.price} />
             <p className="mt-2 text-right text-xs text-[#B9C6BD]">ชำระครั้งเดียว • เรียนได้ตลอดชีพ</p>
           </div>
 
@@ -97,6 +95,7 @@ export default function CheckoutPage() {
           )}
         </section>
       </div>
+      </DiscountProvider>
 
       <p className="mt-6 text-center text-sm text-[#CFD8D1]">
         มีคำถามก่อนสมัคร?{" "}
