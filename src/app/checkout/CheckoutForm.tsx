@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { fbq } from "@/components/FacebookPixel";
 import { formatBaht } from "@/lib/pricing";
 import { normalizeThaiPhone, PHONE_ERROR } from "@/lib/phone";
+import { useDiscount } from "./DiscountContext";
 
 type Form = { name: string; email: string; contact: string };
 
@@ -29,7 +30,7 @@ export default function CheckoutForm({ price }: { price: number }) {
   const [codeInput, setCodeInput] = useState("");
   const [codeBusy, setCodeBusy] = useState(false);
   const [codeError, setCodeError] = useState("");
-  const [applied, setApplied] = useState<{ code: string; original: number; final: number; discount: number } | null>(null);
+  const { applied, setApplied } = useDiscount(); // ใช้ร่วมกับการ์ดสรุปคำสั่งซื้อ
   const payable = applied ? applied.final : price;
 
   async function applyCode() {
