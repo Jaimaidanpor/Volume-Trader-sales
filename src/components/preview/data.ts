@@ -1,0 +1,321 @@
+// ข้อมูลหน้าขายชุดเดียวกับหน้าแรกจริง (/) — ใช้ร่วมกันใน /preview/a, /preview/b, /preview/c
+// ข้อความทุกชิ้นคัดลอกมาจากคอมโพเนนต์เดิมใน src/components/* ห้ามแต่งตัวเลข/รีวิว/คำอ้างใหม่
+// (ใส่   = NBSP ระหว่างสัญลักษณ์เงินกับตัวเลข และ ⁠ = word joiner กันตัดคำกลางคำ)
+
+export { LINE_URL, LINE_ID } from "@/lib/openLine";
+
+export const YOUTUBE_URL = "https://www.youtube.com/@volumetraderwhale";
+export const FACEBOOK_URL = "https://www.facebook.com/VolumeTalks";
+
+export const PRICE = "฿ 5,900";
+export const FULL_PRICE = "฿ 14,900";
+export const TOTAL_VALUE = "฿ 24,900";
+export const PRICE_VALUE = 5900;
+export const DISCOUNT_BADGE = "ลด 60%";
+
+export const SEATS_LEFT = 3;
+export const TOTAL_SEATS = 50;
+export const BATCH = "รุ่นที่ 3";
+
+export const urgency = {
+  seatsPrefix: "🔥 เหลือเพียง",
+  seats: `${SEATS_LEFT} ที่นั่ง`,
+  atPrice: `ในราคา ${PRICE}`,
+  suffix: "— ครบแล้วปรับเต็มราคา!",
+  viewersSuffix: "คนกำลังดูอยู่ตอนนี้",
+  cta: "สมัครเลย\u00A0→",
+};
+
+export const hero = {
+  badge: "⚠️ คนส่วนใหญ่เทรดแบบ “เดา” — คุณจะไม่เป็นแบบนั้น\u2060อีก\u2060ต่อ\u2060ไป",
+  badgeText: "คนส่วนใหญ่เทรดแบบ “เดา” — คุณจะไม่เป็นแบบนั้น\u2060อีก\u2060ต่อ\u2060ไป",
+  h1: ["ทำไมคุณถึงยังขาดทุน", "ทั้งที่ดู กราฟ", "ทุกวัน?"],
+  subPre: "เพราะคุณกำลังดูแค่",
+  subLine: "“เส้น”",
+  subMid: "บนกราฟ — แต่ไม่เห็น",
+  subForce: "“แรง\u2060ซื้อ\u2060แรง\u2060ขาย”",
+  subPost: "ที่แท้จริง\u2060ที่\u2060อยู่\u2060เบื้อง\u2060หลัง",
+  bullets: [
+    { emoji: "😤", text: "เข้าออกผิดจังหวะซ้ำๆ ทั้งที่ตั้ง SL ไว้แล้ว" },
+    { emoji: "😰", text: "ถูก Stop Hunt บ่อยจนไม่กล้าเทรด" },
+    { emoji: "😩", text: "เห็นราคาวิ่งตามที่วิเคราะห์ แต่ตัวเองไม่ได้กำไร" },
+  ],
+  transition: "ปัญหาเหล่านี้มีคำตอบเดียวค่ะ — คุณต้องเรียนรู้ที่จะอ่าน Volume",
+  youtube: "ดูวิดีโอวิเคราะห์จริงของเราบน YouTube\u00A0→",
+  cta: "ใช่! อยากเรียนอ่าน Volume\u00A0→",
+  priceNote: "ราคาพิเศษ",
+  urgencyStrip: "3 ที่นั่งสุดท้าย",
+  cardTitle: "Volume Profile & Order Flow",
+  before: { tag: "BEFORE", title: "เทรดแบบเดา ❌", desc: "ดูแค่เส้นกราฟ — ไม่รู้ว่า\u2060ใคร\u2060ซื้อ ใคร\u2060ขาย" },
+  after: { tag: "AFTER", title: "✅ อ่าน Volume เป็น", desc: "รู้ว่า Smart Money อยู่\u2060ที่\u2060ไหน" },
+  metrics: [
+    { label: "Buy Volume", value: "+68.4%" },
+    { label: "Sell Volume", value: "31.6%" },
+    { label: "Delta", value: "+4,280" },
+    { label: "VWAP", value: "1,842.50" },
+  ],
+  bars: [35, 50, 30, 65, 45, 80, 60, 90, 70, 95, 75, 100],
+  floatBadge: "16 บทเรียน • เรียนตลอดชีพ",
+};
+
+export const pain = {
+  tag: "เรื่องจริงที่นักเทรดเจอ",
+  h2: "คุณเคยรู้สึกแบบนี้ไหม?",
+  sub: "ถ้าใช่ — คุณไม่ได้อยู่คนเดียวค่ะ",
+  points: [
+    { emoji: "🤦‍♀️", text: "เปิด position แล้วราคาวิ่งสวน ทั้งที่ pattern ชัดมาก" },
+    { emoji: "📉", text: "ตัดขาดทุน SL แล้วราคากลับมาทันที ซ้ำๆ ทุกครั้ง" },
+    { emoji: "🎰", text: "รู้สึกว่าการเทรดมันเหมือนพนันมากกว่าทักษะ" },
+    { emoji: "😤", text: "ดู indicator เยอะมาก แต่ยิ่งดูยิ่งสับสน" },
+    { emoji: "💸", text: "เสียเงินไปกับ indicator และ signal ที่ไม่ work" },
+  ],
+  empathy: "ถ้าคุณรู้สึกแบบนี้ — นั่นไม่ใช่ความผิดของคุณค่ะ",
+  pivotPre: "ตลาดถูกขับเคลื่อนด้วย",
+  pivotVolume: "Volume",
+  pivotMid: "ไม่ใช่ indicator แต่ไม่มีใครสอนเรื่องนี้อย่างจริงจัง...",
+  pivotEnd: "จน\u2060กระทั่ง\u2060ตอน\u2060นี้",
+};
+
+export const solution = {
+  tag: "วิธีแก้ปัญหา",
+  intro: "แนะนำ: หลักสูตร",
+  h2a: "Volume Profile &",
+  h2b: "Order Flow Trading",
+  sub: "หลักสูตรเดียวในไทยที่สอน Volume Profile + Order Flow อย่างครบวงจร",
+  transformations: [
+    { from: "เดาทิศทาง", to: "รู้ว่า Smart Money เข้าตรงไหน" },
+    { from: "โดน Stop Hunt", to: "รู้จุดที่ตลาดจะ Reverse จริงๆ" },
+    { from: "เทรดแบบพนัน", to: "มีระบบที่ทำซ้ำได้" },
+  ],
+  tableHead: { label: "หัวข้อ", before: "❌ ก่อนเรียน", after: "✅ หลังเรียน" },
+  rows: [
+    { label: "การวิเคราะห์", before: "ดูแค่เส้น MA/RSI", after: "อ่าน Volume Profile จริงๆ" },
+    { label: "จุดเข้าเทรด", before: "เดาจาก Pattern", after: "เห็น Smart Money เข้า" },
+    { label: "Stop Loss", before: "ตั้งแบบไม่มีเหตุผล", after: "ตั้งตามโครงสร้าง Volume" },
+    { label: "ความมั่นใจ", before: "ลังเลทุกครั้ง", after: "มีระบบที่ทดสอบแล้ว" },
+  ],
+};
+
+export const courses = {
+  tag: "เนื้อหาหลักสูตร",
+  h2: "สิ่งที่คุณจะได้เรียน",
+  subPre: "ครบ",
+  subStrong: "16 บทเรียน",
+  subPost: "แบ่งเป็น 4 Phase — จากพื้นฐานถึงระดับมืออาชีพ",
+  phases: [
+    {
+      phase: "Phase 1",
+      title: "รากฐาน",
+      emoji: "🏗️",
+      lessons: "บทที่ 1–4",
+      modules: [
+        { num: 1, title: "แนะนำ Order Flow & ทำไม Volume ถึงสำคัญ" },
+        { num: 2, title: "Volume Profile พื้นฐาน — POC, VAH, VAL" },
+        { num: 3, title: "Tick Chart คืออะไรและการตั้งค่า" },
+        { num: 4, title: "VWAP — เครื่องมือที่ Institutional ใช้ทุกวัน" },
+      ],
+    },
+    {
+      phase: "Phase 2",
+      title: "เครื่องมือขั้นสูง",
+      emoji: "⚡",
+      lessons: "บทที่ 5–8",
+      modules: [
+        { num: 5, title: "Delta Analysis — อ่านแรงซื้อแรงขายแบบ Real-time" },
+        { num: 6, title: "Footprint Chart เบื้องต้น" },
+        { num: 7, title: "Footprint Chart ขั้นสูง — อ่าน Absorption & Exhaustion" },
+        { num: 8, title: "หา Demand & Supply Zone ด้วย Volume" },
+      ],
+    },
+    {
+      phase: "Phase 3",
+      title: "Workshop จริง",
+      emoji: "🎯",
+      lessons: "บทที่ 9–13",
+      modules: [
+        { num: 9, title: "Price Action + Volume — ผสมให้ลงตัว" },
+        { num: 10, title: "การตั้งค่า Sierra Chart ทีละขั้นตอน" },
+        { num: 11, title: "Workshop: กลยุทธ์ Common Gaps" },
+        { num: 12, title: "Workshop: วิเคราะห์ Gold Live" },
+        { num: 13, title: "Workshop: วิเคราะห์ Forex Live" },
+      ],
+    },
+    {
+      phase: "Phase 4",
+      title: "ระบบการเทรด",
+      emoji: "🏆",
+      lessons: "บทที่ 14–16",
+      modules: [
+        { num: 14, title: "Workshop: วิเคราะห์ Futures Live" },
+        { num: 15, title: "Risk Management ด้วย Volume" },
+        { num: 16, title: "สร้าง Trading Plan ส่วนตัวของคุณ" },
+      ],
+    },
+  ],
+  valueTitle: "คุณจะได้รับทั้งหมดนี้ค่ะ:",
+  valueSub: "รวมมูลค่าทั้งหมดที่คุณจะได้รับ",
+  todayOnly: "วันนี้ราคาเพียง",
+  cta: `สมัครเรียนเลยตอนนี้ — ${PRICE}\u00A0→`,
+  terms: "ชำระครั้งเดียว • เรียนซ้ำได้ตลอดชีพ • เข้าถึงทันทีหลังชำระ",
+  bottomNote: "ราคาพิเศษนี้อาจสิ้นสุดโดยไม่แจ้งล่วงหน้า • ชำระผ่าน PromptPay / โอนเงิน",
+};
+
+// รายการมูลค่า (ใช้ชุดเดียวกับ OfferSection)
+export const valueStack = [
+  { emoji: "🎬", label: "วิดีโอ 16 บทเรียน", value: "฿ 14,900" },
+  { emoji: "📁", label: "ไฟล์ Indicator พร้อมใช้", value: "฿ 2,000" },
+  { emoji: "👥", label: "กลุ่ม LINE Community Private", value: "฿ 3,000" },
+  { emoji: "🔄", label: "เรียนซ้ำตลอดชีพ + อัปเดตฟรี", value: "฿ 5,000" },
+];
+
+// ข้อมูลผู้สอน — มาจาก src/components/InstructorSection.tsx (คอมโพเนนต์ที่มีในโค้ดแต่หน้าแรกจริงยังไม่ได้ใช้)
+// ตัด "2,400+ นักเรียน" และ "40+ บทเรียน" ออก เพราะขัดกับหน้าแรก (นักเรียนกว่า 500 คน / 16 บทเรียน) — รอพี่ Big ยืนยัน
+export const instructor = {
+  tag: "ผู้สอน",
+  name: "อาจารย์ ปุณยวีร์",
+  bio1: "ผู้เชี่ยวชาญด้าน Volume Trading ที่มีประสบการณ์มากกว่า 10 ปี ในตลาด Forex, Gold และหุ้นไทย",
+  bio2: "เชี่ยวชาญพิเศษด้าน Order Flow Analysis และ Volume Profile",
+  bio3: "เคยเทรดแบบ Price Action ล้วนๆ แต่เมื่อค้นพบพลังของ Volume ก็เปลี่ยนวิธีเทรดไปตลอดกาล จึงมุ่งมั่นถ่ายทอดความรู้นี้ให้แก่นักเทรดไทยทุกคน",
+  bio4: "และยังคง Active Trading ในตลาดทุกวัน",
+  markets: "Forex • Gold • หุ้นไทย",
+  stats: [
+    { value: "10+ ปี", label: "ประสบการณ์เทรด" },
+    { value: "16", label: "บทเรียนวิดีโอ" },
+    { value: "4.9★", label: "คะแนนเฉลี่ย" },
+  ],
+  cta: "เรียนกับอาจารย์วันนี้\u00A0→",
+};
+
+export const testimonials = {
+  tag: "รีวิวจากนักเรียน",
+  h2: "นักเรียนของเราพูดว่าอะไร?",
+  youtube: "ดูการวิเคราะห์จริงของเราบน YouTube ก่อนตัดสินใจ\u00A0→",
+  rating: "4.9",
+  students: "500 คน",
+  studentsPre: "นักเรียนกว่า",
+  proof: "เรียนแล้วเห็นผลจริง",
+  items: [
+    {
+      name: "คุณ ธนกร พ.",
+      role: "นักเทรด Forex & Gold",
+      avatar: "👨‍💼",
+      quote:
+        "ก่อนเรียนเข้า-ออกผิดจังหวะตลอด พอเข้าใจ Volume Profile กับ Delta แล้ว รู้ว่า Smart Money อยู่ไหน เทรดมั่นใจขึ้นเยอะมากครับ คุ้มค่ามากๆ",
+    },
+    {
+      name: "คุณ วิชัย ส.",
+      role: "เทรด Futures พาร์ทไทม์",
+      avatar: "👨‍🔬",
+      quote:
+        "Workshop วิเคราะห์ Gold และ Futures จากตลาดจริงนี่ดีมากเลยครับ ไฟล์ Indicator ก็ใช้งานได้จริง ตอนนี้อ่าน Footprint ออกแล้วครับ",
+    },
+    {
+      name: "คุณ สมหญิง ร.",
+      role: "พนักงานบริษัท เทรดพาร์ทไทม์",
+      avatar: "👩‍💻",
+      quote:
+        "เรียนตอนเย็นหลังเลิกงาน ดูซ้ำได้ไม่จำกัดค่ะ 16 บทเรียนครบมาก แนะนำเพื่อนไปเรียนด้วยแล้ว 2 คนเลยนะคะ คุ้มมากค่ะ",
+    },
+  ],
+  mini: [
+    { text: "เข้าใจ Volume Profile แล้วครับ ขอบคุณมากๆ 🙏", name: "คุณ อนุชา ก." },
+    { text: "ดีกว่าที่คิดไว้มากเลยครับ", name: "คุณ ปิยะ ม." },
+    { text: "Footprint Chart อ่านออกแล้ว ปลื้มมากครับ!", name: "คุณ ณัฐวุฒิ ว." },
+    { text: `คุ้มมากๆ ${PRICE} นี้ครับ`, name: "คุณ สิทธิชัย ร." },
+    { text: "แนะนำเพื่อนไปเรียนด้วยแล้วค่ะ", name: "คุณ มินตรา ส." },
+  ],
+  cta: `สมัครเรียน ${PRICE}\u00A0→`,
+  ctaNote: "เข้าถึงได้ทันทีหลังชำระ",
+};
+
+export const offer = {
+  tag: "ข้อเสนอพิเศษ",
+  h2a: "โอกาสสุดท้าย",
+  h2b: `ที่ราคา ${PRICE}`,
+  seatsLabel: `⚠️ ${BATCH} — ที่นั่งคงเหลือ`,
+  seatsLabelText: `${BATCH} — ที่นั่งคงเหลือ`,
+  seatsAfter: `ครบแล้วปรับเป็นราคาเต็ม ${FULL_PRICE}`,
+  liveLabel: "Live ตอนนี้",
+  liveSuffix: "คนกำลังดูหน้านี้อยู่",
+  totalLabel: "รวมมูลค่า",
+  todayOnly: "วันนี้ราคาเพียง",
+  terms: "ชำระ\u2060ครั้ง\u2060เดียว • เรียน\u2060ตลอด\u2060ชีพ",
+  cta: `สมัครเรียนเลยตอนนี้ — ${PRICE}\u00A0→`,
+  payment: ["✅ ชำระผ่าน PromptPay / โอนเงิน", "✅ เข้าถึงได้ทันทีหลังชำระ"],
+  trust: [
+    { emoji: "🔒", text: "ปลอดภัย 100%" },
+    { emoji: "📱", text: "ดูได้ทุกอุปกรณ์" },
+    { emoji: "♾️", text: "เรียนซ้ำได้ตลอดชีพ" },
+  ],
+};
+
+export const faq = {
+  tag: "FAQ",
+  h2: "ข้อสงสัยที่พบบ่อย",
+  sub: "ก่อนตัดสินใจสมัคร — ตอบทุกข้อสงสัยเลยค่ะ",
+  items: [
+    {
+      q: "ฉันไม่มีพื้นฐานเลย เรียนได้ไหม?",
+      a: "ได้เลยค่ะ! Phase 1 ออกแบบมาสำหรับคนที่เริ่มต้นจากศูนย์ เริ่มจากพื้นฐานที่สุดก่อนค่ะ ไม่ต้องกังวลเลยนะคะ",
+    },
+    {
+      q: "โปรแกรม Sierra Chart มีค่าใช้จ่ายไหม?",
+      a: "สำหรับนักเรียนในคอร์สเรา มีสอนเทคนิคให้สามารถใช้งานได้ฟรีเลยค่ะ หากติดปัญหาการติดตั้ง มีทีมแอดมินคอยดูแลรีโมทช่วยได้เลยค่ะ",
+    },
+    {
+      q: "ฉันทำงานประจำ จะมีเวลาเรียนไหม?",
+      a: "วิดีโอดูได้ตอนไหนก็ได้ ไม่มีหมดเวลา เรียนช้าเร็วได้ตามสะดวกเลยค่ะ เรียนตอนเย็น วันหยุด หรือตอนดึกก็ได้ค่ะ",
+    },
+    {
+      q: `ราคา ${PRICE} แพงเกินไปสำหรับฉัน`,
+      a: `ลองคิดดูนะคะ ถ้าการเรียนรู้ครั้งนี้ช่วยให้หยุดขาดทุนได้แค่เดือนเดียว คุ้มกว่ามากค่ะ และเทียบกับ indicator ราคาแพงหรือ signal ที่ไม่ work ที่เคยซื้อไปแล้ว ${PRICE} นี้ถือว่าคุ้มมากๆ ค่ะ`,
+    },
+    {
+      q: "มั่นใจได้แค่ไหนว่าจะใช้ได้จริง?",
+      a: "เนื้อหาทุกบทมาจากการเทรดในตลาดจริง ไม่ใช่ทฤษฎีในห้องแล็บ และมี Workshop live จากตลาดจริงด้วยค่ะ ทั้ง Gold, Forex และ Futures",
+    },
+    {
+      q: "ถ้าเรียนแล้วไม่เข้าใจทำอย่างไร?",
+      a: "ถามได้ในกลุ่ม LINE Community ที่มีทั้งผู้สอนและเพื่อนนักเรียนคอยช่วยตอบค่ะ และดูวิดีโอซ้ำได้ไม่จำกัดค่ะ ไม่มีหมดอายุ",
+    },
+    {
+      q: "ชำระเงินแล้วได้รับเนื้อหาเมื่อไหร่?",
+      a: "ได้รับ link เข้าเรียนทันทีหลังยืนยันการชำระค่ะ ไม่ต้องรอค่ะ เข้าเรียนได้เลยภายในไม่กี่นาที",
+    },
+  ],
+  moreTitle: "ยังมีคำถามเพิ่มเติม?",
+  moreSub: "ทีมงานของเราพร้อมตอบทุกคำถาม ติดต่อผ่าน LINE ได้เลยค่ะ",
+  ctaApply: `สมัครเรียนเลย ${PRICE}`,
+  ctaLine: "ติดต่อผ่าน LINE",
+};
+
+export const finalCta = {
+  kicker: "ถ้าคุณอ่านมาถึงตรงนี้แล้ว...",
+  h2a: "แสดงว่าคุณพร้อมที่จะ",
+  h2b: "เปลี่ยนแปลงการเทรด",
+  h2c: "ของคุณจริงๆ ค่ะ",
+  p1: "อย่าปล่อยให้ความลังเลทำให้คุณพลาดโอกาสนี้ไปนะคะ",
+  p2a: "นักเทรดที่ประสบความสำเร็จ",
+  p2b: "ต่างจากคนอื่นตรงที่",
+  p2c: "ลงมือทำ",
+  p2d: "ค่ะ",
+  highlight1: "💡 เริ่มเรียนได้ตอนนี้เลย — ไม่ต้องรอ",
+  highlight2: "เข้าถึงได้ทันทีหลังชำระ",
+  cta: "เริ่มเรียน Volume Profile วันนี้เลย\u00A0→",
+  priceTerms: ["ชำระครั้งเดียว", "เรียนตลอดชีพ"],
+  lineCta: "สมัครผ่าน LINE",
+  reassurance: ["✅ ไม่มีความเสี่ยง", "✅ เรียนได้ทุกที่ทุกเวลา", "✅ ดูซ้ำได้ไม่จำกัด", "✅ มี Community คอยช่วย"],
+};
+
+export const footer = {
+  brand: "Volume Trader Pro",
+  tagline1: "สอน Volume Profile & Order Flow Trading",
+  tagline2: "สำหรับตลาด Forex, Gold และ Futures",
+  contact: "ติดต่อเรา",
+  youtube: "ช่อง YouTube",
+  hours: "ทักหาเราได้ 24 ชม.",
+  copyright: "© 2025 Volume Trader Pro. สงวนลิขสิทธิ์",
+  madeWith: "สร้างด้วย ♥ เพื่อนักเทรดไทย",
+};
+
+export const navCta = `สมัครเรียน ${PRICE}\u00A0→`;
