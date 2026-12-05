@@ -337,7 +337,7 @@ export default function MemberPage() {
                 </motion.button>
 
                 <p className="text-center text-xs text-vt-muted leading-relaxed pt-1">
-                  🔒 ข้อมูลของคุณจะถูกเก็บเป็นความลับ ใช้เพื่อการเข้าเรียนเท่านั้น
+                  🔒 ข้อมูลของคุณจะถูกเก็บเป็นความลับ ใช้เพื่อการ<span className="whitespace-nowrap">เข้าเรียนเท่านั้น</span>
                 </p>
               </form>
             </motion.div>
