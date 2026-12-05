@@ -104,9 +104,9 @@ async function main() {
   );
   const payHtml = await (await fetch(`${BASE}/pay/${A}`)).text();
   record(
-    "/pay แสดงการ์ดบัญชี: ธนาคารไทยพาณิชย์ + ชื่อบัญชี + เลขบัญชี + ยอด + ปุ่มคัดลอก" + (EXPECT_PROMPTPAY ? "" : " (ไม่มี QR)"),
+    "/pay แสดงการ์ดบัญชี: ธนาคารไทยพาณิชย์ + ชื่อบัญชี + เลขบัญชี + ยอด + ปุ่มคัดลอกเลขบัญชี (ไม่มีปุ่มคัดลอกยอด)" + (EXPECT_PROMPTPAY ? "" : " (ไม่มี QR)"),
     payHtml.includes("ธนาคารไทยพาณิชย์") && payHtml.includes("ชัชชัย ศรีคำลือ") && payHtml.includes(EXPECT_ACCOUNT) &&
-      payHtml.includes("5,900.00") && payHtml.includes("คัดลอกเลขบัญชี") && payHtml.includes("คัดลอกยอด") &&
+      payHtml.includes("5,900.00") && payHtml.includes("คัดลอกเลขบัญชี") && !payHtml.includes("คัดลอกยอด") &&
       (EXPECT_PROMPTPAY ? true : !payHtml.includes("THAI QR PAYMENT"))
   );
 

@@ -271,7 +271,7 @@ function HowTo({ promptpayEnabled }: { promptpayEnabled: boolean }) {
   // ครอบ whitespace-nowrap กันคำไทยแตกกลางคำ
   const nw = (t: string) => <span className="whitespace-nowrap">{t}</span>;
   const steps = [
-    promptpayEnabled ? <>สแกน QR หรือกด {nw("“คัดลอกเลขบัญชี”")}</> : <>กด {nw("“คัดลอกเลขบัญชี”")} และ {nw("“คัดลอกยอด”")}</>,
+    promptpayEnabled ? <>สแกน QR หรือกด {nw("“คัดลอกเลขบัญชี”")}</> : <>กด {nw("“คัดลอกเลขบัญชี”")} ด้านบน</>,
     <>โอนในแอปธนาคาร {nw("ยอดตรงตามที่แสดง")}</>,
     <>แนบสลิปด้านล่าง — {nw("ระบบยืนยันให้ทันที")}</>,
   ];
@@ -297,12 +297,12 @@ function HowTo({ promptpayEnabled }: { promptpayEnabled: boolean }) {
 
 // การ์ดบัญชีรับโอน — ธีม Private Bank + แถบสีม่วงของ SCB เล็ก ๆ (ไม่ใช้รูปโลโก้)
 function BankCard({ bank, amount }: { bank: BankInfo; amount: number }) {
-  const [copied, setCopied] = useState<"" | "acct" | "amount">("");
-  async function copy(kind: "acct" | "amount", text: string) {
+  const [copied, setCopied] = useState(false);
+  async function copyAccount() {
     try {
-      await navigator.clipboard.writeText(text);
-      setCopied(kind);
-      window.setTimeout(() => setCopied(""), 1800);
+      await navigator.clipboard.writeText(bank.accountNo.replace(/\D/g, ""));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
       /* เบราว์เซอร์บล็อกคลิปบอร์ด — ลูกค้าพิมพ์เองจากตัวเลขที่แสดงได้ */
     }
@@ -332,20 +332,15 @@ function BankCard({ bank, amount }: { bank: BankInfo; amount: number }) {
           <p className="text-[11px] text-[#B9C6BD]">เลขที่บัญชี</p>
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="font-num whitespace-nowrap text-2xl font-bold tracking-wider text-white sm:text-[1.7rem]" data-testid="bank-account-no">{bank.accountNo}</p>
-            <button type="button" className={copyBtn} onClick={() => copy("acct", bank.accountNo.replace(/\D/g, ""))}>
-              {copied === "acct" ? "✓ คัดลอกแล้ว" : "คัดลอกเลขบัญชี"}
+            <button type="button" className={copyBtn} onClick={copyAccount}>
+              {copied ? "✓ คัดลอกแล้ว" : "คัดลอกเลขบัญชี"}
             </button>
           </div>
         </div>
 
         <div className="rounded-xl border border-[#D9B565]/40 bg-[#061A10]/50 px-3.5 py-3">
           <p className="text-[11px] text-[#B9C6BD]">ยอดที่ต้องโอน</p>
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <p className="font-head whitespace-nowrap text-3xl font-bold leading-tight text-vt-gold sm:text-4xl" data-testid="amount">฿&nbsp;{baht(amount, true)}</p>
-            <button type="button" className={copyBtn} onClick={() => copy("amount", String(amount))}>
-              {copied === "amount" ? "✓ คัดลอกแล้ว" : "คัดลอกยอด"}
-            </button>
-          </div>
+          <p className="font-head whitespace-nowrap text-3xl font-bold leading-tight text-vt-gold sm:text-4xl" data-testid="amount">฿&nbsp;{baht(amount, true)}</p>
           <p className="mt-1.5 text-xs text-[#F3E7C6]">
             ⚠️ โอนยอดนี้ตรงตัว <span className="whitespace-nowrap">(ไม่ปัดเศษ ไม่แบ่งโอน)</span> <span className="whitespace-nowrap">ระบบถึงยืนยันให้อัตโนมัติ</span>
           </p>
