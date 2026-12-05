@@ -4,7 +4,7 @@ import { getStore } from "./store";
 import { checkSlipWithSlipOk, type SlipData } from "./slipok";
 import { receiverMatches } from "./receiver";
 import { buildCustomerEmail, buildOwnerPaidText, notifyTelegram } from "./notify";
-import { toPublicOrder, type PublicOrder } from "./types";
+import { grantFromOrder, toPublicOrder, type PublicOrder } from "./types";
 
 export type VerifyFailCode =
   | "not_found"
@@ -157,7 +157,7 @@ export async function verifySlip(orderId: string, slipDataUrl: string): Promise<
     slipSender: draft.slipSender,
     slip: slipDataUrl,
     // อีเมลถึงลูกค้าเท่านั้น — แจ้งเจ้าของทาง Telegram (ด้านล่าง) ไม่ส่งอีเมลแจ้งเจ้าของ
-    notify: { customerSubject: email.subject, customerEmailHtml: email.html },
+    notify: { customerSubject: email.subject, customerEmailHtml: email.html, customerEmailHtmlGranted: email.htmlGranted },
   });
 
   if (!paid.ok) {
@@ -171,7 +171,9 @@ export async function verifySlip(orderId: string, slipDataUrl: string): Promise<
   }
 
   // แจ้งคุณ Big ทาง Telegram — notifyTelegram ไม่ throw; ถ้าส่งไม่ได้แค่ log ไว้ ลูกค้ายังได้ผล "ชำระสำเร็จ" ตามปกติ
-  const sent = await notifyTelegram(cfg, buildOwnerPaidText(paid.order, cfg));
+  // ผลแชร์โฟลเดอร์คอร์ส — ไม่ว่าผลเป็นอะไร การจ่ายสำเร็จแล้ว (Apps Script ไม่ทำให้ markPaid ล้มเพราะแชร์ไม่ได้)
+  const grant = paid.accessGrant ?? grantFromOrder(paid.order);
+  const sent = await notifyTelegram(cfg, buildOwnerPaidText(paid.order, cfg, grant));
   if (!sent) console.error("owner telegram notify failed for paid order", order.id);
   return { ok: true, order: toPublicOrder(paid.order), accessUrl: cfg.access.url, accessLabel: cfg.access.label };
 }

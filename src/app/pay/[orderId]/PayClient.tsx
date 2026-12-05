@@ -7,7 +7,7 @@ import { LINE_URL } from "@/lib/openLine";
 import { compressImage } from "@/lib/compressImage";
 import { fbq } from "@/components/FacebookPixel";
 import type { PublicOrder } from "@/lib/payment/types";
-import { ACCESS_FALLBACK_NOTE, VIDEO_ACCESS_NOTE } from "@/lib/payment/messages";
+import { ACCESS_FALLBACK_NOTE, COURSE_FOLDER_BUTTON, VIDEO_ACCESS_NOTE } from "@/lib/payment/messages";
 import { PaymentSteps } from "@/components/payment/PaymentShell";
 
 const baht = (n: number, dec = false) =>
@@ -532,9 +532,28 @@ function SuccessView({ order, accessUrl, accessLabel }: { order: PublicOrder; ac
         </p>
       )}
 
-      <p className="mb-5 rounded-xl bg-vt-ivory px-4 py-3 text-left text-sm leading-relaxed text-vt-text" data-testid="video-note">
-        📺 {VIDEO_ACCESS_NOTE}ค่ะ
-      </p>
+      {order.courseFolderUrl ? (
+        // แชร์โฟลเดอร์คอร์สให้อีเมลลูกค้าอัตโนมัติแล้ว (Apps Script → Google Drive)
+        <div className="mb-5" data-testid="course-folder">
+          <a
+            href={order.courseFolderUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mb-2 inline-flex w-full items-center justify-center rounded-full bg-vt-panel px-8 py-3.5 text-base font-semibold text-vt-cream hover:brightness-110"
+          >
+            {COURSE_FOLDER_BUTTON}
+          </a>
+          <p className="rounded-xl bg-vt-ivory px-4 py-3 text-left text-sm leading-relaxed text-vt-text">
+            {/* ข้อความเดียวกับ courseAccessGrantedNote (อีเมลยืนยัน) — ครอบ nowrap กันอีเมล/วงเล็บแตกกลางคำ */}
+            ✅ เปิดสิทธิ์ให้ <span className="whitespace-nowrap">{order.emailMasked}</span> แล้ว — Google จะส่งอีเมลแจ้งการแชร์ด้วย{" "}
+            <span className="whitespace-nowrap">(ต้องล็อกอินด้วยอีเมลนี้)</span>
+          </p>
+        </div>
+      ) : (
+        <p className="mb-5 rounded-xl bg-vt-ivory px-4 py-3 text-left text-sm leading-relaxed text-vt-text" data-testid="video-note">
+          📺 {VIDEO_ACCESS_NOTE}ค่ะ
+        </p>
+      )}
 
       <a
         href={LINE_URL}

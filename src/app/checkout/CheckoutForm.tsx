@@ -13,7 +13,7 @@ const FB = <strong className="font-bold text-[#1565D8]">Facebook</strong>;
 
 const fields: { name: keyof Form; label: React.ReactNode; placeholder: string; type: string; emoji: string; hint: string; autoComplete: string; inputMode?: "text" | "email" | "tel" }[] = [
   { name: "name", label: <>ชื่อ {FB} <span className="whitespace-nowrap">ของคุณ</span></>, placeholder: "เช่น Somchai Jaidee", type: "text", emoji: "💬", hint: "ใช้ตรวจสอบและออกสิทธิ์เข้าเรียน", autoComplete: "off" },
-  { name: "email", label: "อีเมล", placeholder: "yourname@gmail.com", type: "email", emoji: "📧", hint: "ใช้รับลิงก์กลุ่ม Discord + เปิดสิทธิ์ดูวิดีโอ (แนะนำ Gmail)", autoComplete: "email" },
+  { name: "email", label: "อีเมล", placeholder: "yourname@gmail.com", type: "email", emoji: "📧", hint: "ใช้รับลิงก์กลุ่ม Discord + สิทธิ์ดูวิดีโอ — แนะนำ Gmail เพื่อรับสิทธิ์ดูคอร์สทันที", autoComplete: "email" },
   { name: "contact", label: "เบอร์โทรศัพท์", placeholder: "เช่น 0812345678", type: "tel", inputMode: "tel", emoji: "📱", hint: "เผื่อทีมงานต้องติดต่อกลับ", autoComplete: "tel" },
 ];
 

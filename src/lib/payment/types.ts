@@ -16,7 +16,26 @@ export type Order = {
   transRef?: string;
   slipSender?: string;
   slipUrl?: string;
+  // ผลแชร์โฟลเดอร์คอร์ส (Google Drive) ให้อีเมลลูกค้า — Apps Script เขียนลงคอลัมน์ท้าย Sheet (แถวเก่าว่างได้)
+  accessStatus?: string; // "granted" | "failed: <เหตุผล>" | "skipped"
+  accessFolderUrl?: string;
 };
+
+// ผลการเปิดสิทธิ์ดูโฟลเดอร์คอร์สอัตโนมัติ (คืนจาก markPaid ของ Apps Script)
+export type AccessGrant = {
+  status: "granted" | "failed" | "skipped";
+  error?: string;
+  folderUrl?: string;
+};
+
+// อ่านผลแชร์จากออเดอร์ที่บันทึกไว้ (ใช้ตอนเปิดหน้า /pay ซ้ำ หรือออเดอร์ที่จ่ายแล้ว)
+export function grantFromOrder(o: Order): AccessGrant | undefined {
+  const s = (o.accessStatus || "").trim();
+  if (!s) return undefined;
+  if (s === "granted") return { status: "granted", folderUrl: o.accessFolderUrl || undefined };
+  if (s === "skipped") return { status: "skipped" };
+  return { status: "failed", error: s.replace(/^failed:?\s*/, "") || undefined };
+}
 
 // ข้อมูลที่ปลอดภัยพอจะส่งให้เบราว์เซอร์ (คนที่มีลิงก์ /pay/<id> เห็นได้)
 export type PublicOrder = {
@@ -29,6 +48,8 @@ export type PublicOrder = {
   status: OrderStatus;
   qrExpiresAt: string;
   paidAt?: string;
+  // ปุ่ม "เปิดโฟลเดอร์คอร์สเรียน" — มีเฉพาะเมื่อแชร์สำเร็จ (ลิงก์โฟลเดอร์เปิดได้เฉพาะอีเมลที่ได้รับสิทธิ์)
+  courseFolderUrl?: string;
 };
 
 export function maskEmail(email: string): string {
@@ -49,5 +70,6 @@ export function toPublicOrder(o: Order): PublicOrder {
     status: o.status,
     qrExpiresAt: o.qrExpiresAt,
     paidAt: o.paidAt,
+    courseFolderUrl: o.status === "paid" && o.accessStatus === "granted" ? o.accessFolderUrl || undefined : undefined,
   };
 }

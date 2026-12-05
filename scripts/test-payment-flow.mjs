@@ -1,6 +1,7 @@
 // ทดสอบ flow ชำระเงินผ่าน HTTP กับ mock SlipOK (ไม่ใช้คีย์จริง ไม่แตะ Sheet จริง)
 // ปกติให้รันผ่าน: npm run test:payment  (scripts/run-payment-tests.mjs จะเปิด mock + next start ให้เอง)
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, rmSync } from "node:fs";
+import path from "node:path";
 import jsQR from "jsqr";
 import { PNG } from "pngjs";
 
@@ -74,9 +75,18 @@ export function checkPromptPayPayload(payload, amount, promptpayId) {
   };
 }
 
-async function newOrder(name = "สมชาย ใจดี") {
+// จำลอง Script property COURSE_FOLDER_ID ของ Apps Script (FileStore อ่าน course-folder.json ข้างไฟล์ออเดอร์)
+const COURSE_FOLDER_URL = "https://drive.google.com/drive/folders/TEST-COURSE-FOLDER";
+const courseFolderFile = OUTBOX ? path.join(path.dirname(OUTBOX), "course-folder.json") : "";
+const setCourseFolder = (on) => {
+  if (!courseFolderFile) return;
+  if (on) writeFileSync(courseFolderFile, JSON.stringify({ folderUrl: COURSE_FOLDER_URL }));
+  else rmSync(courseFolderFile, { force: true });
+};
+
+async function newOrder(name = "สมชาย ใจดี", email = "somchai.test@gmail.com") {
   // +66 → ต้องถูกเก็บเป็น 0899999999 (ตรวจจากข้อความ Telegram)
-  const r = await j("POST", "/api/orders", { name, email: "somchai.test@gmail.com", contact: "+66 89-999-9999" });
+  const r = await j("POST", "/api/orders", { name, email, contact: "+66 89-999-9999" });
   return r.json?.orderId;
 }
 async function verify(id) {
@@ -85,6 +95,7 @@ async function verify(id) {
 
 async function main() {
   await fetch(`${MOCK}/__reset`);
+  setCourseFolder(true); // ออเดอร์ A: ตั้งโฟลเดอร์คอร์สไว้ → แชร์สำเร็จ (granted)
 
   // 1) validation
   const bad = await j("POST", "/api/orders", { name: "a", email: "bad", contact: "@lineid" });
@@ -177,6 +188,17 @@ async function main() {
     JSON.stringify(tgA?.text)
   );
   record("แจ้งเตือนเจ้าของ: ส่ง Telegram ครั้งเดียวต่อออเดอร์ที่จ่าย", tgMsgs.filter((m) => (m.text || "").includes(A)).length === 1);
+  record(
+    "แชร์โฟลเดอร์คอร์ส granted: ผลตรวจมี courseFolderUrl + Telegram '✅ เปิดให้อัตโนมัติแล้ว' (ไม่มีบรรทัดเตือนเปิดสิทธิ์เดิม)",
+    ok.json?.order?.courseFolderUrl === COURSE_FOLDER_URL && !!tgA && tgA.text.includes("📂 สิทธิ์คอร์ส: ✅ เปิดให้อัตโนมัติแล้ว") && !tgA.text.includes("อย่าลืมเปิดสิทธิ์"),
+    ok.json?.order?.courseFolderUrl
+  );
+  const paidHtmlA = await (await fetch(`${BASE}/pay/${A}`)).text();
+  record(
+    "หน้าสำเร็จ (granted): ปุ่ม 📂 เปิดโฟลเดอร์คอร์สเรียน + 'เปิดสิทธิ์ให้ ... แล้ว — Google จะส่งอีเมลแจ้งการแชร์' + ปุ่ม Discord ยังอยู่",
+    paidHtmlA.includes("เปิดโฟลเดอร์คอร์สเรียน") && paidHtmlA.includes(COURSE_FOLDER_URL) && paidHtmlA.includes("Google จะส่งอีเมลแจ้งการแชร์") &&
+      paidHtmlA.includes("เข้ากลุ่ม Discord ของคอร์ส") && !paidHtmlA.includes('data-testid="video-note"')
+  );
 
   const calls = await (await fetch(`${MOCK}/__calls`)).json();
   const last = calls[calls.length - 1];
@@ -227,6 +249,29 @@ async function main() {
   const page404 = await fetch(`${BASE}/pay/ORD-20991231-ZZZZZ`);
   record("หน้า /pay ของออเดอร์ไม่มีจริง → 404", page404.status === 404);
 
+  // 9) แชร์โฟลเดอร์คอร์ส failed / skipped — การจ่ายต้องสำเร็จทุกกรณี
+  const grantCases = [
+    ["failed (อีเมลไม่ใช่บัญชี Google)", true, "nogoogle@not-google.test", "TREF-GRANT-FAIL", "เปิดอัตโนมัติไม่สำเร็จ (Invalid argument"],
+    ["skipped (ไม่ได้ตั้ง COURSE_FOLDER_ID)", false, "skip.test@gmail.com", "TREF-GRANT-SKIP", "เปิดอัตโนมัติไม่สำเร็จ (ยังไม่ได้ตั้ง COURSE_FOLDER_ID) ต้องเพิ่มเอง"],
+  ];
+  for (const [label, folderOn, email, tref, tgExpect] of grantCases) {
+    setCourseFolder(folderOn);
+    const id = await newOrder("ทดสอบ แชร์", email);
+    await fetch(`${MOCK}/__reset`);
+    await scenario({ type: "ok", transRef: tref });
+    const v = await verify(id);
+    const tg = (await (await fetch(`${MOCK}/__telegram`)).json()).find((m) => (m.text || "").includes(id));
+    const html = await (await fetch(`${BASE}/pay/${id}`)).text();
+    record(
+      `แชร์โฟลเดอร์คอร์ส ${label}: จ่ายสำเร็จ + Telegram '⚠️ ... ต้องเพิ่มเอง' + หน้าสำเร็จใช้ข้อความเดิม (ไม่มีปุ่มโฟลเดอร์)`,
+      v.json?.ok === true && v.json.order.status === "paid" && !v.json.order.courseFolderUrl &&
+        !!tg && tg.text.includes("📂 สิทธิ์คอร์ส: ⚠️") && tg.text.includes(tgExpect) &&
+        html.includes("ทีมงานจะเปิดสิทธิ์ดูวิดีโอ") && !html.includes("เปิดโฟลเดอร์คอร์สเรียน"),
+      JSON.stringify(tg?.text?.split("\n").find((l) => l.includes("📂")))
+    );
+  }
+  setCourseFolder(false);
+
   const outbox = OUTBOX;
   const mail = outbox && existsSync(outbox) ? readFileSync(outbox, "utf8").trim().split("\n").map((l) => JSON.parse(l)).find((m) => m.orderId === A) : null;
   record(
@@ -234,6 +279,13 @@ async function main() {
     !!mail && mail.customerEmailHtml.includes(EXPECT_ACCESS) && mail.customerEmailHtml.includes("เข้ากลุ่ม Discord ของคอร์ส") &&
       mail.customerEmailHtml.includes("เปิดสิทธิ์ดูวิดีโอ") && !("ownerEmail" in mail) && !("ownerText" in mail),
     mail?.customerSubject
+  );
+  const mails = outbox && existsSync(outbox) ? readFileSync(outbox, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
+  const failMail = mails.find((m) => m.to === "nogoogle@not-google.test");
+  record(
+    "อีเมลลูกค้า: granted → ฉบับมีปุ่มโฟลเดอร์ (แทนลิงก์จริงแล้ว) / failed → ฉบับปกติ (ทีมงานเปิดสิทธิ์ให้)",
+    !!mail && mail.sentHtml.includes(COURSE_FOLDER_URL) && mail.sentHtml.includes("เปิดโฟลเดอร์คอร์สเรียน") && !mail.sentHtml.includes("__COURSE_FOLDER_URL__") &&
+      !!failMail && !failMail.sentHtml.includes("เปิดโฟลเดอร์คอร์สเรียน") && failMail.sentHtml.includes("ทีมงานจะเปิดสิทธิ์ดูวิดีโอ")
   );
 
   console.log(JSON.stringify({ A, B, C, failed, results }, null, 2));

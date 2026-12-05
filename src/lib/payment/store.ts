@@ -1,7 +1,7 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
-import type { Order } from "./types";
+import type { AccessGrant, Order } from "./types";
 
 // ที่เก็บออเดอร์
 //
@@ -16,11 +16,16 @@ export type MarkPaidInput = {
   paidAt: string;
   slipSender: string;
   slip?: string; // data URL — Apps Script เก็บลง Drive
-  notify?: { customerEmailHtml?: string; customerSubject?: string }; // อีเมลถึงลูกค้า (เจ้าของได้แจ้งเตือนทาง Telegram)
+  // อีเมลถึงลูกค้า (เจ้าของได้แจ้งเตือนทาง Telegram) — Apps Script แชร์โฟลเดอร์ก่อน แล้วเลือกส่ง
+  // customerEmailHtmlGranted (แทน COURSE_FOLDER_PLACEHOLDER ด้วยลิงก์โฟลเดอร์) ถ้าแชร์สำเร็จ ไม่งั้นส่ง customerEmailHtml
+  notify?: { customerEmailHtml?: string; customerEmailHtmlGranted?: string; customerSubject?: string };
 };
 
+// ต้องตรงกับ FOLDER_PLACEHOLDER ใน apps-script/orders.gs
+export const COURSE_FOLDER_PLACEHOLDER = "__COURSE_FOLDER_URL__";
+
 export type MarkPaidResult =
-  | { ok: true; order: Order }
+  | { ok: true; order: Order; accessGrant?: AccessGrant } // accessGrant ไม่มี = Apps Script เวอร์ชันเก่า
   | { ok: false; reason: "not_found" | "already_paid" | "duplicate_slip"; order?: Order };
 
 export interface OrderStore {
@@ -91,6 +96,19 @@ class FileStore implements OrderStore {
       return db.orders[id];
     });
   }
+  // จำลองการแชร์โฟลเดอร์ของ Apps Script: course-folder.json (ข้างไฟล์ออเดอร์) = Script property COURSE_FOLDER_ID
+  // ไม่มีไฟล์ → skipped; อีเมลโดเมน not-google.test → failed (เหมือนอีเมลที่ไม่ใช่บัญชี Google)
+  private async mockGrant(email: string): Promise<AccessGrant> {
+    let folderUrl = "";
+    try {
+      folderUrl = JSON.parse(await fs.readFile(path.join(path.dirname(this.file), "course-folder.json"), "utf8")).folderUrl || "";
+    } catch {
+      /* ไม่มีไฟล์ = ไม่ได้ตั้งโฟลเดอร์ */
+    }
+    if (!folderUrl) return { status: "skipped" };
+    if (/@not-google\.test$/i.test(email)) return { status: "failed", error: "Invalid argument: email is not a Google account (mock)" };
+    return { status: "granted", folderUrl };
+  }
   markPaid(input: MarkPaidInput) {
     return this.locked<MarkPaidResult>(async () => {
       const db = await this.read();
@@ -99,6 +117,7 @@ class FileStore implements OrderStore {
       if (o.status === "paid") return { ok: false, reason: "already_paid", order: o };
       if (db.transRefs[input.transRef]) return { ok: false, reason: "duplicate_slip", order: o };
       db.transRefs[input.transRef] = o.id;
+      const grant = await this.mockGrant(o.email);
       db.orders[o.id] = {
         ...o,
         status: "paid",
@@ -106,17 +125,24 @@ class FileStore implements OrderStore {
         transRef: input.transRef,
         slipSender: input.slipSender,
         slipUrl: input.slip ? "(local test — ไม่ได้อัปโหลด)" : undefined,
+        accessStatus: grant.status === "failed" ? `failed: ${grant.error}` : grant.status,
+        accessFolderUrl: grant.folderUrl,
       };
       await this.write(db);
-      // จำลองอีเมลที่ Apps Script จะส่ง เพื่อให้ทดสอบได้ในเครื่อง
+      // จำลองอีเมลที่ Apps Script จะส่ง (เลือกฉบับเดียวกับ orders.gs) เพื่อให้ทดสอบได้ในเครื่อง
       if (input.notify) {
+        const n = input.notify;
+        const sentHtml =
+          grant.status === "granted" && n.customerEmailHtmlGranted && grant.folderUrl
+            ? n.customerEmailHtmlGranted.split(COURSE_FOLDER_PLACEHOLDER).join(grant.folderUrl)
+            : n.customerEmailHtml;
         const outbox = path.join(path.dirname(this.file), "outbox.jsonl");
         await fs.appendFile(
           outbox,
-          JSON.stringify({ at: new Date().toISOString(), orderId: o.id, to: o.email, ...input.notify }) + "\n"
+          JSON.stringify({ at: new Date().toISOString(), orderId: o.id, to: o.email, ...n, sentHtml }) + "\n"
         );
       }
-      return { ok: true, order: db.orders[o.id] };
+      return { ok: true, order: db.orders[o.id], accessGrant: grant };
     });
   }
 }
