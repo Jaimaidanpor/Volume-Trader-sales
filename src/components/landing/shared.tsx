@@ -1,11 +1,14 @@
 "use client";
 
 // ชิ้นส่วนที่ต้องทำงานฝั่ง client ของหน้าแรก — พฤติกรรมเหมือนหน้าแรกเดิมทุกอย่าง
-// - ปุ่มสมัครทุกปุ่ม = ลิงก์ https ธรรมดาไป LINE_URL (ห้าม preventDefault / line://)
+// - ปุ่มสมัครทุกปุ่ม (รวม sticky bar มือถือ) = MemberLink → /member (หน้าโอนเงิน + แนบสลิป) ในแท็บเดิม
+// - ปุ่มติดต่อ/สอบถามทาง LINE (FAQ "ติดต่อผ่าน LINE", Final CTA "สมัครผ่าน LINE", footer) = LineLink → LINE_URL
+//   (ลิงก์ https ธรรมดา ห้าม preventDefault / line://)
 // - ปุ่มหลักใน Hero = เลื่อนไป #offer + fbq("trackCustom","HeroCTAClick")
-// - ปุ่มสมัครใน Offer = fbq("track","InitiateCheckout",{currency:"THB",value:5900})
+// - ปุ่มสมัครใน Offer = OfferMemberLink + fbq("track","InitiateCheckout",{currency:"THB",value:5900})
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { useViewers } from "@/context/ViewerContext";
 import { fbq } from "@/components/FacebookPixel";
 import { LINE_URL } from "@/lib/openLine";
@@ -21,18 +24,26 @@ export function LineLink({ className, children, style }: CtaProps) {
   );
 }
 
-export function OfferLineLink({ className, children, style }: CtaProps) {
+export const MEMBER_PATH = "/member";
+
+export function MemberLink({ className, children, style }: CtaProps) {
   return (
-    <a
-      href={LINE_URL}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link href={MEMBER_PATH} className={className} style={style}>
+      {children}
+    </Link>
+  );
+}
+
+export function OfferMemberLink({ className, children, style }: CtaProps) {
+  return (
+    <Link
+      href={MEMBER_PATH}
       className={className}
       style={style}
       onClick={() => fbq("track", "InitiateCheckout", { currency: "THB", value: PRICE_VALUE })}
     >
       {children}
-    </a>
+    </Link>
   );
 }
 

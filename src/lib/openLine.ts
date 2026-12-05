@@ -1,4 +1,4 @@
-// ลิงก์ LINE OA — ใช้เป็น href ของปุ่ม CTA ทุกจุด
+// ลิงก์ LINE OA — ใช้กับปุ่มติดต่อ/สอบถามทาง LINE (ปุ่มสมัครเรียนพาไป /member แล้ว)
 //
 // สำคัญ: อย่าใส่ onClick ที่ preventDefault() แล้วยิง "line://" เด็ดขาด
 // เพราะ in-app browser ของ Messenger/Instagram บล็อก custom scheme เงียบ ๆ
