@@ -37,7 +37,7 @@ export function buildOwnerPaidText(order: Order, cfg: PaymentConfig) {
     `ชื่อ Facebook: ${order.name}`,
     `ยอด: ฿${baht(order.amount)}`,
     `เวลา: ${thTime(order.paidAt)}`,
-    `ติดต่อ: ${order.contact}`,
+    `เบอร์โทร: ${order.contact}`,
     `อีเมล: ${order.email}`,
     `ผู้โอน (จากสลิป): ${order.slipSender || "-"}`,
     `Ref: ${order.transRef || "-"}`,

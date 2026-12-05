@@ -4,16 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { fbq } from "@/components/FacebookPixel";
 import { formatBaht } from "@/lib/pricing";
+import { normalizeThaiPhone, PHONE_ERROR } from "@/lib/phone";
 
 type Form = { name: string; email: string; contact: string };
 
 // "Facebook" ตัวหนาสีฟ้า — #1565D8 (โทน Facebook ที่ผ่าน AA บนพื้นขาว/งาช้าง; #1877F2 ไม่ผ่าน)
 const FB = <strong className="font-bold text-[#1565D8]">Facebook</strong>;
 
-const fields: { name: keyof Form; label: React.ReactNode; placeholder: string; type: string; emoji: string; hint: string; autoComplete: string }[] = [
+const fields: { name: keyof Form; label: React.ReactNode; placeholder: string; type: string; emoji: string; hint: string; autoComplete: string; inputMode?: "text" | "email" | "tel" }[] = [
   { name: "name", label: <>ชื่อ {FB} <span className="whitespace-nowrap">ของคุณ</span></>, placeholder: "เช่น Somchai Jaidee", type: "text", emoji: "💬", hint: "ใช้ตรวจสอบและออกสิทธิ์เข้าเรียน", autoComplete: "off" },
   { name: "email", label: "อีเมล", placeholder: "yourname@gmail.com", type: "email", emoji: "📧", hint: "ใช้รับลิงก์กลุ่ม Discord + เปิดสิทธิ์ดูวิดีโอ (แนะนำ Gmail)", autoComplete: "email" },
-  { name: "contact", label: "เบอร์โทร หรือ LINE ID", placeholder: "08X-XXX-XXXX หรือ @lineid", type: "text", emoji: "📱", hint: "เผื่อทีมงานต้องติดต่อกลับ", autoComplete: "tel" },
+  { name: "contact", label: "เบอร์โทรศัพท์", placeholder: "เช่น 0812345678", type: "tel", inputMode: "tel", emoji: "📱", hint: "เผื่อทีมงานต้องติดต่อกลับ", autoComplete: "tel" },
 ];
 
 export default function CheckoutForm({ price }: { price: number }) {
@@ -28,7 +29,7 @@ export default function CheckoutForm({ price }: { price: number }) {
     const e: Partial<Record<keyof Form, string>> = {};
     if (form.name.trim().length < 2) e.name = "กรุณากรอกชื่อ Facebook";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) e.email = form.email.trim() ? "รูปแบบอีเมลไม่ถูกต้อง" : "กรุณากรอกอีเมล";
-    if (form.contact.trim().length < 3) e.contact = "กรุณากรอกเบอร์โทรหรือ LINE ID";
+    if (!normalizeThaiPhone(form.contact)) e.contact = PHONE_ERROR;
     setErrors(e);
     const first = (Object.keys(e) as (keyof Form)[])[0];
     if (first) document.getElementById(`co-${first}`)?.focus();
@@ -44,7 +45,7 @@ export default function CheckoutForm({ price }: { price: number }) {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, website: hp }),
+        body: JSON.stringify({ ...form, contact: normalizeThaiPhone(form.contact) ?? form.contact, website: hp }),
       });
       const json = await res.json();
       if (!res.ok || !json.orderId) {
@@ -75,6 +76,7 @@ export default function CheckoutForm({ price }: { price: number }) {
           <input
             id={`co-${f.name}`}
             type={f.type}
+            inputMode={f.inputMode}
             autoComplete={f.autoComplete}
             value={form[f.name]}
             placeholder={f.placeholder}
