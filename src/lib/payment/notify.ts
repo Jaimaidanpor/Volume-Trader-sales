@@ -34,7 +34,7 @@ export function buildOwnerPaidText(order: Order, cfg: PaymentConfig) {
   return [
     "💰 มีคนชำระเงินสำเร็จ",
     `เลขออเดอร์: ${order.id}`,
-    `ชื่อ: ${order.name}`,
+    `ชื่อ Facebook: ${order.name}`,
     `ยอด: ฿${baht(order.amount)}`,
     `เวลา: ${thTime(order.paidAt)}`,
     `ติดต่อ: ${order.contact}`,

@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const contact = (body.contact ?? "").trim().slice(0, 60);
 
   const errors: Record<string, string> = {};
-  if (name.length < 2) errors.name = "กรุณากรอกชื่อ-นามสกุล";
+  if (name.length < 2) errors.name = "กรุณากรอกชื่อ Facebook";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = "รูปแบบอีเมลไม่ถูกต้อง";
   if (contact.length < 3) errors.contact = "กรุณากรอกเบอร์โทรหรือ LINE ID";
   if (Object.keys(errors).length) return NextResponse.json({ error: "invalid", errors }, { status: 400 });

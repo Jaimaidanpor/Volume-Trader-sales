@@ -7,8 +7,11 @@ import { formatBaht } from "@/lib/pricing";
 
 type Form = { name: string; email: string; contact: string };
 
-const fields: { name: keyof Form; label: string; placeholder: string; type: string; emoji: string; hint: string; autoComplete: string }[] = [
-  { name: "name", label: "ชื่อ-นามสกุล", placeholder: "เช่น สมชาย ใจดี", type: "text", emoji: "👤", hint: "ใช้สำหรับออกสิทธิ์เข้าเรียน", autoComplete: "name" },
+// "Facebook" ตัวหนาสีฟ้า — #1565D8 (โทน Facebook ที่ผ่าน AA บนพื้นขาว/งาช้าง; #1877F2 ไม่ผ่าน)
+const FB = <strong className="font-bold text-[#1565D8]">Facebook</strong>;
+
+const fields: { name: keyof Form; label: React.ReactNode; placeholder: string; type: string; emoji: string; hint: string; autoComplete: string }[] = [
+  { name: "name", label: <>ชื่อ {FB} <span className="whitespace-nowrap">ที่ทักหาเรา</span></>, placeholder: "เช่น Somchai Jaidee", type: "text", emoji: "💬", hint: "ใช้ตรวจสอบและออกสิทธิ์เข้าเรียน", autoComplete: "off" },
   { name: "email", label: "อีเมล", placeholder: "yourname@gmail.com", type: "email", emoji: "📧", hint: "ใช้รับลิงก์กลุ่ม Discord + เปิดสิทธิ์ดูวิดีโอ (แนะนำ Gmail)", autoComplete: "email" },
   { name: "contact", label: "เบอร์โทร หรือ LINE ID", placeholder: "08X-XXX-XXXX หรือ @lineid", type: "text", emoji: "📱", hint: "เผื่อทีมงานต้องติดต่อกลับ", autoComplete: "tel" },
 ];
@@ -23,7 +26,7 @@ export default function CheckoutForm({ price }: { price: number }) {
 
   function validate() {
     const e: Partial<Record<keyof Form, string>> = {};
-    if (form.name.trim().length < 2) e.name = "กรุณากรอกชื่อ-นามสกุล";
+    if (form.name.trim().length < 2) e.name = "กรุณากรอกชื่อ Facebook";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) e.email = form.email.trim() ? "รูปแบบอีเมลไม่ถูกต้อง" : "กรุณากรอกอีเมล";
     if (form.contact.trim().length < 3) e.contact = "กรุณากรอกเบอร์โทรหรือ LINE ID";
     setErrors(e);

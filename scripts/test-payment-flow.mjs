@@ -87,7 +87,7 @@ async function main() {
 
   // 1) validation
   const bad = await j("POST", "/api/orders", { name: "a", email: "bad", contact: "" });
-  record("สร้างออเดอร์: ข้อมูลผิด → 400 + ข้อความไทย", bad.status === 400 && !!bad.json?.errors?.email, JSON.stringify(bad.json?.errors));
+  record("สร้างออเดอร์: ข้อมูลผิด → 400 + ข้อความไทย (กรุณากรอกชื่อ Facebook)", bad.status === 400 && !!bad.json?.errors?.email && bad.json?.errors?.name === "กรุณากรอกชื่อ Facebook", JSON.stringify(bad.json?.errors));
 
   // 2) create
   const A = await newOrder();
@@ -100,7 +100,7 @@ async function main() {
   const coHtml = await (await fetch(`${BASE}/checkout`)).text();
   record(
     "/checkout เปิดรับเงินได้ (มีฟอร์ม ไม่ขึ้น 'กำลังจะเปิด')" + (EXPECT_PROMPTPAY ? "" : " โดยไม่ตั้ง PROMPTPAY_ID"),
-    coHtml.includes('id="co-email"') && !coHtml.includes("กำลังจะเปิด")
+    coHtml.includes('id="co-email"') && !coHtml.includes("กำลังจะเปิด") && coHtml.includes("Facebook</strong>") && !coHtml.includes("ชื่อ-นามสกุล")
   );
   const payHtml = await (await fetch(`${BASE}/pay/${A}`)).text();
   record(
@@ -166,8 +166,8 @@ async function main() {
   const tgMsgs = await (await fetch(`${MOCK}/__telegram`)).json();
   const tgA = tgMsgs.find((m) => (m.text || "").includes(A));
   record(
-    "แจ้งเตือน Telegram (ภาษาไทย): เลขออเดอร์ + ชื่อ + ยอด + เวลา + ช่องทางติดต่อ ไปที่ chat ที่ตั้งไว้",
-    !!tgA && tgA.chat_id === "123456789" && tgA.token === "TEST-BOT-TOKEN" && tgA.text.includes("ชำระเงินสำเร็จ") && tgA.text.includes("สมชาย ใจดี") &&
+    "แจ้งเตือน Telegram (ภาษาไทย): เลขออเดอร์ + ชื่อ Facebook + ยอด + เวลา + ช่องทางติดต่อ ไปที่ chat ที่ตั้งไว้",
+    !!tgA && tgA.chat_id === "123456789" && tgA.token === "TEST-BOT-TOKEN" && tgA.text.includes("ชำระเงินสำเร็จ") && tgA.text.includes("ชื่อ Facebook: สมชาย ใจดี") &&
       tgA.text.includes("฿5,900") && tgA.text.includes("เวลา:") && tgA.text.includes("0899999999"),
     JSON.stringify(tgA?.text)
   );
