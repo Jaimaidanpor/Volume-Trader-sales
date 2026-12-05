@@ -123,7 +123,7 @@ export default function VariantC() {
             <p className="font-num inline-flex items-center gap-2 rounded border border-[#FFC24B]/40 bg-[#FFC24B]/10 px-3 py-1.5 text-xs text-[#FFC24B] sm:text-sm">
               <span aria-hidden>⚠</span> <span className="font-body">{hero.badgeText}</span>
             </p>
-            <h1 className="mt-6 text-[2.2rem] font-semibold leading-[1.25] text-white sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="mt-6 text-[clamp(2.1rem,8.8vw,3.5rem)] font-bold text-white">
               <span className="block">{hero.h1[0]}</span>
               <span className="block text-[#3DDC84]">{hero.h1[1]}</span>
               <span className="block">{hero.h1[2]}</span>
@@ -226,7 +226,7 @@ export default function VariantC() {
         {/* SOLUTION */}
         <Panel id="solution" label="solution.diff">
           <H2 kicker={`${solution.tag} · ${solution.intro}`}>
-            <span className="font-num nowrap">{solution.h2a}</span> <span className="font-num nowrap text-[#3DDC84]">{solution.h2b}</span>
+            <span className="nowrap">{solution.h2a}</span> <span className="nowrap text-[#3DDC84]">{solution.h2b}</span>
           </H2>
           <p className="mt-3 text-[#B7C2CD]">{solution.sub}</p>
           <div className="mt-8 grid gap-3 md:grid-cols-3">

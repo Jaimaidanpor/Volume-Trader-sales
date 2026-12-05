@@ -66,7 +66,7 @@ export default function VariantB() {
         <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pb-24 lg:pt-20">
           <div>
             <Tag dark>{solution.intro} {solution.h2a} {solution.h2b}</Tag>
-            <h1 className="mt-5 text-[2.3rem] font-bold leading-[1.2] sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 text-[clamp(2.25rem,9.5vw,4rem)] font-extrabold">
               <span className="block">{hero.after.title.replace("✅ ", "")}</span>
               <span className="block text-[#F5A524]">{hero.after.desc}</span>
             </h1>
@@ -119,7 +119,7 @@ export default function VariantB() {
             </div>
             <div className="mt-6 border-t border-dashed border-[#CBD5E1] pt-5 text-center">
               <p className="text-sm text-[#475569]">{hero.priceNote} <span className="line-through">(ปกติ {FULL_PRICE})</span></p>
-              <p className="mt-1 text-5xl font-extrabold text-[#0B1530]">{PRICE}</p>
+              <p className="mt-1 font-head text-5xl font-extrabold text-[#0B1530]">{PRICE}</p>
               <p className="mt-2 text-sm font-semibold text-[#B91C1C]">🔥 เหลือเพียง {hero.urgencyStrip} ในราคา {PRICE}</p>
             </div>
           </div>
@@ -225,7 +225,7 @@ export default function VariantB() {
             <div className="mt-6 grid grid-cols-3 gap-3">
               {instructor.stats.map((s) => (
                 <div key={s.label} className="rounded-xl bg-white/5 p-3 text-center">
-                  <div className="text-2xl font-extrabold text-[#F5A524]">{s.value}</div>
+                  <div className="font-head text-2xl font-extrabold text-[#F5A524]">{s.value}</div>
                   <div className="mt-0.5 text-xs text-[#CBD5E1]">{s.label}</div>
                 </div>
               ))}
@@ -305,7 +305,7 @@ export default function VariantB() {
               </div>
               <div className="mt-6 rounded-2xl bg-[#FEF3C7] p-5 text-center">
                 <p className="text-sm font-semibold text-[#78350F]">{offer.todayOnly}</p>
-                <p className="mt-1 text-6xl font-extrabold text-[#0B1530]">{PRICE}</p>
+                <p className="mt-1 font-head text-6xl font-extrabold text-[#0B1530]">{PRICE}</p>
                 <p className="mt-1 text-sm text-[#78350F]">{offer.terms}</p>
               </div>
               <OfferLineLink className={`${amberBtn} mt-6 w-full text-base sm:text-lg`}>{offer.cta}</OfferLineLink>
@@ -315,7 +315,7 @@ export default function VariantB() {
             <div className="flex flex-col gap-5">
               <div className="rounded-3xl border border-[#F5A524]/40 bg-[#13224A] p-6">
                 <p className="flex items-center gap-2 text-sm font-semibold text-[#FCA5A5]"><Clock className="h-4 w-4" aria-hidden />{BATCH} — ที่นั่งคงเหลือ</p>
-                <p className="mt-3 text-3xl font-extrabold">เหลือ <span className="text-[#F5A524]">{SEATS_LEFT}</span> / {TOTAL_SEATS} ที่นั่ง</p>
+                <p className="mt-3 font-head text-3xl font-extrabold">เหลือ <span className="text-[#F5A524]">{SEATS_LEFT}</span> / {TOTAL_SEATS} ที่นั่ง</p>
                 <div className="mt-3 h-3 rounded-full bg-white/10" aria-hidden>
                   <div className="h-3 rounded-full bg-[#F5A524]" style={{ width: `${((TOTAL_SEATS - SEATS_LEFT) / TOTAL_SEATS) * 100}%` }} />
                 </div>

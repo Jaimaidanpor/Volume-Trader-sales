@@ -63,7 +63,7 @@ export default function VariantA() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <a href="#hero" className="flex items-center gap-2.5" aria-label="Volume Trader">
             <Mark size={34} />
-            <span className="text-[0.95rem] font-semibold tracking-[0.18em] text-[#F3E7C6]" style={{ fontFamily: "var(--font-playfair)" }}>
+            <span className="text-[0.95rem] font-semibold tracking-[0.18em] text-[#F3E7C6]" style={{ fontFamily: "var(--vt-font-head)" }}>
               VOLUME<span className="text-[#D9B565]"> TRADER</span>
             </span>
           </a>
@@ -83,7 +83,7 @@ export default function VariantA() {
               <span aria-hidden>⚠️</span>
               <span>{hero.badgeText}</span>
             </p>
-            <h1 className="text-[2.15rem] font-semibold leading-[1.25] sm:text-5xl lg:text-[3.6rem]">
+            <h1 className="text-[clamp(2rem,8.4vw,3.5rem)] font-bold">
               <span className="block">{hero.h1[0]}</span>
               <span className="block"><span className="clip-text bg-[linear-gradient(120deg,#F6E3A8,#D9B565_50%,#B8923F)]">{hero.h1[1]}</span></span>
               <span className="block">{hero.h1[2]}</span>
@@ -121,7 +121,7 @@ export default function VariantA() {
           <div className="relative mx-auto w-full max-w-md">
             <div className="rounded-[28px] border border-[#D9B565]/30 bg-[linear-gradient(160deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] p-6 shadow-2xl backdrop-blur-sm sm:p-7">
               <div className="mb-5 flex items-center justify-between">
-                <p className="text-sm font-semibold tracking-wide text-[#F3E7C6]" style={{ fontFamily: "var(--font-playfair)" }}>{hero.cardTitle}</p>
+                <p className="text-sm font-semibold tracking-wide text-[#F3E7C6]" style={{ fontFamily: "var(--vt-font-head)" }}>{hero.cardTitle}</p>
                 <span className="rounded-full bg-[#D9B565] px-3 py-1 text-xs font-bold text-[#0A2418]">{DISCOUNT_BADGE}</span>
               </div>
               <div className="flex h-28 items-end gap-1.5" aria-hidden>
@@ -133,7 +133,7 @@ export default function VariantA() {
                 {hero.metrics.map((m) => (
                   <div key={m.label} className="bg-[#0C2A1C] px-4 py-3">
                     <div className="text-[11px] uppercase tracking-wider text-[#A9BBAF]">{m.label}</div>
-                    <div className="mt-0.5 text-lg font-semibold text-white" style={{ fontFamily: "var(--font-playfair)" }}>{m.value}</div>
+                    <div className="mt-0.5 text-lg font-semibold text-white" style={{ fontFamily: "var(--vt-font-head)" }}>{m.value}</div>
                   </div>
                 ))}
               </div>
@@ -164,7 +164,7 @@ export default function VariantA() {
           <ol className="mt-12 divide-y divide-[#14261C]/10 border-y border-[#14261C]/10">
             {pain.points.map((p, i) => (
               <li key={p.text} className="flex items-start gap-5 py-5">
-                <span className="w-8 shrink-0 pt-0.5 text-2xl text-[#7A5B14]" style={{ fontFamily: "var(--font-playfair)" }}>0{i + 1}</span>
+                <span className="w-8 shrink-0 pt-0.5 text-2xl text-[#7A5B14]" style={{ fontFamily: "var(--vt-font-head)" }}>0{i + 1}</span>
                 <span className="text-lg leading-relaxed">
                   <span aria-hidden className="mr-2">{p.emoji}</span>“{p.text}”
                 </span>
@@ -187,7 +187,7 @@ export default function VariantA() {
         <div className="mx-auto max-w-5xl">
           <Eyebrow>{solution.tag}</Eyebrow>
           <p className="text-center text-sm font-medium" style={{ color: C.muted }}>{solution.intro}</p>
-          <h2 className="mt-2 text-center text-3xl font-semibold leading-tight sm:text-5xl" style={{ fontFamily: "var(--font-playfair)" }}>
+          <h2 className="mt-2 text-center text-3xl font-semibold leading-tight sm:text-5xl" style={{ fontFamily: "var(--vt-font-head)" }}>
             <span className="nowrap">{solution.h2a}</span>{" "}
             <span className="nowrap text-[#1F6B3F]">{solution.h2b}</span>
           </h2>
@@ -269,7 +269,7 @@ export default function VariantA() {
               <div className="rounded-3xl border border-[#D9B565]/40 bg-white/[0.03] p-7 text-center">
                 <p className="text-sm text-[#B9C6BD] line-through">รวมมูลค่า {TOTAL_VALUE}</p>
                 <p className="mt-2 text-sm">{courses.todayOnly}</p>
-                <p className="mt-1 text-6xl font-semibold text-[#D9B565]" style={{ fontFamily: "var(--font-playfair)" }}>{PRICE}</p>
+                <p className="mt-1 text-6xl font-semibold text-[#D9B565]" style={{ fontFamily: "var(--vt-font-head)" }}>{PRICE}</p>
                 <LineLink className={`${goldBtn} mt-6 w-full`}>{courses.cta}</LineLink>
                 <p className="mt-4 text-xs leading-relaxed text-[#B9C6BD]">{courses.terms}</p>
               </div>
@@ -301,7 +301,7 @@ export default function VariantA() {
               {instructor.stats.map((s) => (
                 <div key={s.label} className="rounded-2xl border border-[#14261C]/10 bg-[#F8F5EE] p-4 text-center">
                   <dt className="sr-only">{s.label}</dt>
-                  <dd className="text-2xl font-semibold text-[#1F6B3F]" style={{ fontFamily: "var(--font-playfair)" }}>{s.value}</dd>
+                  <dd className="text-2xl font-semibold text-[#1F6B3F]" style={{ fontFamily: "var(--vt-font-head)" }}>{s.value}</dd>
                   <dd className="mt-1 text-xs" style={{ color: C.muted }}>{s.label}</dd>
                 </div>
               ))}
@@ -400,7 +400,7 @@ export default function VariantA() {
 
             <div className="mt-6 text-center">
               <p className="text-sm text-[#B9C6BD]">{offer.todayOnly}</p>
-              <p className="mt-1 text-6xl font-semibold text-[#D9B565] sm:text-7xl" style={{ fontFamily: "var(--font-playfair)" }}>{PRICE}</p>
+              <p className="mt-1 text-6xl font-semibold text-[#D9B565] sm:text-7xl" style={{ fontFamily: "var(--vt-font-head)" }}>{PRICE}</p>
               <p className="mt-2 text-sm text-[#B9C6BD]">{offer.terms}</p>
               <OfferLineLink className={`${goldBtn} mt-6 w-full text-base sm:text-lg`}>{offer.cta}</OfferLineLink>
               <p className="mt-4 text-xs leading-relaxed text-[#CFD8D1] sm:text-sm">{offer.payment.map((t, i) => <span key={t}>{i > 0 && "  •  "}<span className="nowrap">{t}</span></span>)}</p>
@@ -426,7 +426,7 @@ export default function VariantA() {
               <details key={f.q} className="group py-1" open={i === 0}>
                 <summary className="flex items-center justify-between gap-4 py-4 text-left text-lg font-medium">
                   <span className="flex items-start gap-4">
-                    <span className="w-6 shrink-0 text-[#7A5B14]" style={{ fontFamily: "var(--font-playfair)" }}>{i + 1}.</span>
+                    <span className="w-6 shrink-0 text-[#7A5B14]" style={{ fontFamily: "var(--vt-font-head)" }}>{i + 1}.</span>
                     {f.q}
                   </span>
                   <ChevronDown className="faq-chevron h-5 w-5 shrink-0 text-[#7A5B14]" aria-hidden />
@@ -511,7 +511,7 @@ export default function VariantA() {
       <div data-sticky-cta className="fixed inset-x-0 bottom-0 z-50 border-t border-[#D9B565]/30 bg-[#0A2418]/95 px-4 py-3 backdrop-blur md:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <div className="flex items-center justify-between gap-3">
           <div className="leading-tight">
-            <p className="text-lg font-semibold text-[#D9B565]" style={{ fontFamily: "var(--font-playfair)" }}>{PRICE}</p>
+            <p className="text-lg font-semibold text-[#D9B565]" style={{ fontFamily: "var(--vt-font-head)" }}>{PRICE}</p>
             <p className="text-[11px] text-[#B9C6BD] line-through">{FULL_PRICE}</p>
           </div>
           <LineLink className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#F0D893,#D9B565_45%,#B8923F)] px-5 py-3 text-[0.95rem] font-semibold text-[#0A2418]">

@@ -6,9 +6,15 @@
 }
 .vt-preview h1,
 .vt-preview h2,
+.vt-preview h3,
+.vt-preview .font-head {
+  font-family: var(--vt-font-head, var(--vt-font-body)), system-ui, sans-serif;
+}
+.vt-preview h1,
+.vt-preview h2,
 .vt-preview h3 {
   text-wrap: balance;
-  font-family: var(--vt-font-head, var(--vt-font-body)), system-ui, sans-serif;
+  line-height: var(--vt-head-lh, 1.35);
 }
 .vt-preview p,
 .vt-preview li {
@@ -24,8 +30,8 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  padding-block: 0.12em;
-  margin-block: -0.12em;
+  padding-block: 0.22em 0.28em;
+  margin-block: -0.22em -0.28em;
   display: inline-block;
 }
 
