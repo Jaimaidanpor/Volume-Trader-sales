@@ -7,6 +7,7 @@ import { promptpayQrDataUrl } from "../src/lib/payment/qr.ts";
 import { maskedDigitsMatch, nameMatches, receiverMatches } from "../src/lib/payment/receiver.ts";
 import { PRICE_VALUE, FULL_PRICE_VALUE } from "../src/lib/pricing.ts";
 import { normalizeThaiPhone } from "../src/lib/phone.ts";
+import { applyDiscount, evaluateCodeRow, expiryEndOfDayBangkok, normalizeCode } from "../src/lib/discount.ts";
 
 function parseTLV(s: string) {
   const out: Record<string, string> = {};
@@ -119,5 +120,39 @@ test("เบอร์โทรไทย: รับมือถือ 10 หล�
 test("เบอร์โทรไทย: ไม่รับ LINE ID / หลักไม่ครบ / ขึ้นต้นผิด", () => {
   for (const bad of ["", "@lineid", "somchai", "081234567", "08123456789", "0712345678", "1812345678", "0112345678", "+1 555 123 4567", "08x2345678"]) {
     assert.equal(normalizeThaiPhone(bad), null, bad);
+  }
+});
+
+test("โค้ดส่วนลด: คำนวณยอด percent/amount/price ปัดบาทเต็ม ต่ำสุด ฿1 ไม่เกินราคาเดิม", () => {
+  assert.deepEqual(applyDiscount(5900, { type: "percent", value: 20 }), { final: 4720, discount: 1180 });
+  assert.deepEqual(applyDiscount(5900, { type: "percent", value: 33 }), { final: 3953, discount: 1947 }); // 3953.0 ปัด
+  assert.deepEqual(applyDiscount(5900, { type: "percent", value: 12.5 }), { final: 5163, discount: 737 }); // 5162.5 → 5163
+  assert.deepEqual(applyDiscount(5900, { type: "amount", value: 1000 }), { final: 4900, discount: 1000 });
+  assert.deepEqual(applyDiscount(5900, { type: "amount", value: 9999 }), { final: 1, discount: 5899 });
+  assert.deepEqual(applyDiscount(5900, { type: "price", value: 10 }), { final: 10, discount: 5890 });
+  assert.deepEqual(applyDiscount(5900, { type: "price", value: 9000 }), { final: 5900, discount: 0 });
+  assert.deepEqual(applyDiscount(5900, { type: "percent", value: 100 }), { final: 1, discount: 5899 });
+  assert.deepEqual(applyDiscount(1, { type: "price", value: 10 }), { final: 1, discount: 0 }); // PAYMENT_TEST_AMOUNT=1 มาก่อน
+});
+
+test("โค้ดส่วนลด: normalize ไม่สนตัวพิมพ์/ช่องว่าง + วันหมดอายุสิ้นวันเวลาไทย", () => {
+  assert.equal(normalizeCode("  vip 20 "), "VIP20");
+  const end = expiryEndOfDayBangkok("2026-12-31")!;
+  assert.equal(end.toISOString(), "2026-12-31T16:59:59.999Z"); // 23:59:59.999 เวลาไทย
+  assert.equal(expiryEndOfDayBangkok("31/12/2569")!.toISOString(), end.toISOString()); // พ.ศ.
+  assert.equal(expiryEndOfDayBangkok(new Date("2026-12-30T17:00:00Z"))!.toISOString(), end.toISOString()); // เซลล์วันที่ (เที่ยงคืนไทย)
+  const row = { code: "x", type: "percent", value: 10, expiresAt: "2026-12-31", active: true };
+  assert.equal(evaluateCodeRow(row, new Date("2026-12-31T16:59:00Z")).ok, true); // 23:59 ไทยวันสุดท้าย ยังใช้ได้
+  assert.deepEqual(evaluateCodeRow(row, new Date("2026-12-31T17:00:01Z")), { ok: false, reason: "expired" }); // 00:00 ไทยวันถัดไป
+});
+
+test("โค้ดส่วนลด: กติกา active / maxUses / ค่าผิดรูปแบบ", () => {
+  const now = new Date("2026-06-01T00:00:00Z");
+  assert.deepEqual(evaluateCodeRow({ code: "a", type: "percent", value: 10, active: false }, now), { ok: false, reason: "invalid" });
+  assert.deepEqual(evaluateCodeRow({ code: "a", type: "percent", value: 10, active: "TRUE", maxUses: 2, used: 2 }, now), { ok: false, reason: "full" });
+  assert.equal(evaluateCodeRow({ code: "a", type: "percent", value: 10, active: "TRUE", maxUses: 2, used: 1 }, now).ok, true);
+  assert.equal(evaluateCodeRow({ code: "a", type: "amount", value: "1,000", active: true, maxUses: "", used: "" }, now).ok, true);
+  for (const bad of [{ type: "free", value: 10 }, { type: "percent", value: 150 }, { type: "amount", value: 0 }, { type: "price", value: "abc" }, { type: "percent", value: 10, expiresAt: "พรุ่งนี้" }]) {
+    assert.deepEqual(evaluateCodeRow({ code: "a", active: true, ...bad }, now), { ok: false, reason: "invalid" }, JSON.stringify(bad));
   }
 });
