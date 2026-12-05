@@ -8,7 +8,7 @@ import { PaymentShell } from "@/components/payment/PaymentShell";
 import PayClient from "./PayClient";
 
 export const metadata: Metadata = {
-  title: "ชำระเงินด้วย QR พร้อมเพย์ — Volume Trader",
+  title: "โอนเงิน & แนบสลิป — Volume Trader",
   robots: { index: false, follow: false },
 };
 
@@ -25,7 +25,13 @@ export default async function PayPage({ params }: { params: Promise<{ orderId: s
 
   return (
     <PaymentShell>
-      <PayClient initialOrder={toPublicOrder(order)} accessUrl={paid ? cfg.access.url : ""} accessLabel={cfg.access.label} />
+      <PayClient
+        initialOrder={toPublicOrder(order)}
+        accessUrl={paid ? cfg.access.url : ""}
+        accessLabel={cfg.access.label}
+        bank={{ name: cfg.bank.name, shortName: cfg.bank.shortName, accountName: cfg.bank.accountName, accountNo: cfg.bank.accountNo }}
+        promptpayEnabled={!!cfg.promptpayId}
+      />
     </PaymentShell>
   );
 }

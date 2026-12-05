@@ -16,14 +16,21 @@ const baht = (n: number, dec = false) =>
 
 type VerifyFail = { ok: false; code: string; message: string; attemptsLeft?: number };
 
+// บัญชีรับโอน (ข้อมูลสาธารณะ ส่งมาจาก server config)
+export type BankInfo = { name: string; shortName: string; accountName: string; accountNo: string };
+
 export default function PayClient({
   initialOrder,
   accessUrl: initialAccessUrl,
   accessLabel,
+  bank,
+  promptpayEnabled,
 }: {
   initialOrder: PublicOrder;
   accessUrl: string;
   accessLabel: string;
+  bank: BankInfo;
+  promptpayEnabled: boolean; // ตั้ง PROMPTPAY_ID แล้ว → โชว์ QR เพิ่มเหนือการ์ดบัญชี
 }) {
   const [order, setOrder] = useState(initialOrder);
   const [accessUrl, setAccessUrl] = useState(initialAccessUrl);
@@ -43,11 +50,17 @@ export default function PayClient({
     <div className="grid lg:grid-cols-[1fr_1fr] gap-5 lg:gap-8 items-start">
       <section className="vt-card p-5 sm:p-8">
         <OrderHeader order={order} />
-        <QrCard order={order} onExpiresChange={(qrExpiresAt) => setOrder((o) => ({ ...o, qrExpiresAt }))} />
+        {promptpayEnabled && (
+          <div className="mb-6">
+            <QrCard order={order} onExpiresChange={(qrExpiresAt) => setOrder((o) => ({ ...o, qrExpiresAt }))} />
+            <p className="mt-4 text-center text-xs text-vt-muted">หรือโอนเข้าเลขบัญชีด้านล่าง</p>
+          </div>
+        )}
+        <BankCard bank={bank} amount={order.amount} />
       </section>
 
       <section className="vt-card p-5 sm:p-8">
-        <HowTo />
+        <HowTo promptpayEnabled={promptpayEnabled} />
         <SlipVerify
           orderId={order.id}
           onPaid={(o, url) => {
@@ -87,13 +100,7 @@ function OrderHeader({ order }: { order: PublicOrder }) {
       <p className="text-xs text-vt-muted">เลขออเดอร์</p>
       <p className="font-num mb-3 font-bold tracking-wide text-vt-text" data-testid="order-id">{order.id}</p>
       <p className="text-xs text-vt-muted">คอร์ส</p>
-      <p className="mb-3 font-semibold text-vt-text">{order.courseName}</p>
-      <div className="flex items-end justify-between rounded-2xl px-4 py-3" style={{ background: "#0F3122", border: "1px solid rgba(217,181,101,0.45)" }}>
-        <span className="text-sm font-semibold text-vt-cream">ยอดชำระ</span>
-        <span className="font-head text-3xl font-bold leading-none text-vt-gold sm:text-4xl" data-testid="amount">
-          ฿ {baht(order.amount, true)}
-        </span>
-      </div>
+      <p className="font-semibold text-vt-text">{order.courseName}</p>
       <p className="mt-2 text-[11px] text-vt-muted">
         บันทึกลิงก์หน้านี้ไว้ กลับมาชำระหรือดูสถานะได้ตลอด
       </p>
@@ -256,27 +263,21 @@ function QrCard({ order, onExpiresChange }: { order: PublicOrder; onExpiresChang
         </button>
       </div>
 
-      {/* ช่องทางสำรอง (4A): โอนผ่านเลขบัญชีเอง + แนบสลิปที่หน้า /member */}
-      <p className="mt-4 text-center text-xs text-vt-muted">
-        <Link href="/member" className="font-semibold text-vt-green underline underline-offset-2">
-          สแกนไม่ได้? โอนผ่านบัญชีแล้วแนบสลิปแทน
-        </Link>
-      </p>
     </div>
   );
 }
 
-function HowTo() {
+function HowTo({ promptpayEnabled }: { promptpayEnabled: boolean }) {
   // ครอบ whitespace-nowrap กันคำไทยแตกกลางคำ
   const nw = (t: string) => <span className="whitespace-nowrap">{t}</span>;
   const steps = [
-    <>สแกน QR ด้วยแอปธนาคาร หรือกด {nw("“บันทึกรูป QR”")} {nw("แล้วเลือกจากรูปในแอปธนาคาร")}</>,
-    <>ตรวจยอดเงินให้ตรง {nw("แล้วกดยืนยันการโอน")}</>,
-    <>แคปหน้าจอสลิป แล้วอัปโหลดด้านล่าง — ระบบตรวจให้อัตโนมัติ{nw("ภายในไม่กี่วินาที")}</>,
+    promptpayEnabled ? <>สแกน QR หรือกด {nw("“คัดลอกเลขบัญชี”")}</> : <>กด {nw("“คัดลอกเลขบัญชี”")} และ {nw("“คัดลอกยอด”")}</>,
+    <>โอนในแอปธนาคาร {nw("ยอดตรงตามที่แสดง")}</>,
+    <>แนบสลิปด้านล่าง — {nw("ระบบยืนยันให้ทันที")}</>,
   ];
   return (
     <div className="mb-6">
-      <h1 className="font-head mb-4 text-2xl font-bold sm:text-3xl">ชำระเงินด้วย QR&nbsp;พร้อมเพย์</h1>
+      <h1 className="font-head mb-4 text-2xl font-bold sm:text-3xl">โอนเงิน&nbsp;&amp;&nbsp;แนบสลิป</h1>
       <ol className="space-y-3">
         {steps.map((s, i) => (
           <li key={i} className="flex gap-3 text-sm leading-relaxed text-vt-text">
@@ -287,6 +288,69 @@ function HowTo() {
           </li>
         ))}
       </ol>
+      <p className="mt-4 rounded-xl bg-vt-ivory px-4 py-2.5 text-xs leading-relaxed text-vt-muted">
+        ⏱️ ใช้สลิปของการโอน<span className="whitespace-nowrap">หลังเปิดหน้านี้</span>เท่านั้น <span className="whitespace-nowrap">(สลิปเก่าระบบจะไม่รับ)</span>
+      </p>
+    </div>
+  );
+}
+
+// การ์ดบัญชีรับโอน — ธีม Private Bank + แถบสีม่วงของ SCB เล็ก ๆ (ไม่ใช้รูปโลโก้)
+function BankCard({ bank, amount }: { bank: BankInfo; amount: number }) {
+  const [copied, setCopied] = useState<"" | "acct" | "amount">("");
+  async function copy(kind: "acct" | "amount", text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(kind);
+      window.setTimeout(() => setCopied(""), 1800);
+    } catch {
+      /* เบราว์เซอร์บล็อกคลิปบอร์ด — ลูกค้าพิมพ์เองจากตัวเลขที่แสดงได้ */
+    }
+  }
+  const copyBtn =
+    "shrink-0 whitespace-nowrap rounded-full border border-[#D9B565]/60 px-3.5 py-2 text-xs font-semibold text-vt-gold transition-colors hover:bg-[#D9B565] hover:text-vt-ink";
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-[#D9B565]/45 bg-vt-panel text-vt-cream shadow-md" data-testid="bank-card">
+      <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+        <span className="flex h-9 min-w-9 items-center justify-center rounded-lg px-1.5 text-xs font-bold tracking-wide text-white" style={{ background: "#4E2A84" }} aria-hidden>
+          {bank.shortName}
+        </span>
+        <div className="min-w-0">
+          <p className="text-[11px] text-[#B9C6BD]">โอนเข้าบัญชี</p>
+          <p className="font-semibold leading-tight">{bank.name}</p>
+        </div>
+      </div>
+
+      <div className="space-y-4 px-4 py-4">
+        <div>
+          <p className="text-[11px] text-[#B9C6BD]">ชื่อบัญชี</p>
+          <p className="font-semibold" data-testid="bank-account-name">{bank.accountName}</p>
+        </div>
+
+        <div>
+          <p className="text-[11px] text-[#B9C6BD]">เลขที่บัญชี</p>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="font-num whitespace-nowrap text-2xl font-bold tracking-wider text-white sm:text-[1.7rem]" data-testid="bank-account-no">{bank.accountNo}</p>
+            <button type="button" className={copyBtn} onClick={() => copy("acct", bank.accountNo.replace(/\D/g, ""))}>
+              {copied === "acct" ? "✓ คัดลอกแล้ว" : "คัดลอกเลขบัญชี"}
+            </button>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#D9B565]/40 bg-[#061A10]/50 px-3.5 py-3">
+          <p className="text-[11px] text-[#B9C6BD]">ยอดที่ต้องโอน</p>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="font-head whitespace-nowrap text-3xl font-bold leading-tight text-vt-gold sm:text-4xl" data-testid="amount">฿&nbsp;{baht(amount, true)}</p>
+            <button type="button" className={copyBtn} onClick={() => copy("amount", String(amount))}>
+              {copied === "amount" ? "✓ คัดลอกแล้ว" : "คัดลอกยอด"}
+            </button>
+          </div>
+          <p className="mt-1.5 text-xs text-[#F3E7C6]">
+            ⚠️ โอนยอดนี้ตรงตัว <span className="whitespace-nowrap">(ไม่ปัดเศษ ไม่แบ่งโอน)</span> <span className="whitespace-nowrap">ระบบถึงยืนยันให้อัตโนมัติ</span>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -409,7 +473,14 @@ function SlipVerify({ orderId, onPaid }: { orderId: string; onPaid: (o: PublicOr
         {status === "verifying" ? "กำลังตรวจสอบสลิป..." : "ตรวจสอบสลิป & ยืนยันการชำระ\u00A0→"}
       </button>
 
-      <p className="mt-3 text-center text-xs leading-relaxed text-vt-muted">
+      {/* ช่องทางสำรอง (4A): ส่งข้อมูล + สลิปผ่านแบบฟอร์ม /member ให้ทีมงานตรวจเอง */}
+      <p className="mt-4 text-center text-xs text-vt-muted">
+        <Link href="/member" className="font-semibold text-vt-green underline underline-offset-2">
+          มีปัญหาแนบสลิป? ส่งผ่านแบบฟอร์มแทน
+        </Link>
+      </p>
+
+      <p className="mt-2 text-center text-xs leading-relaxed text-vt-muted">
         มีปัญหาการชำระเงิน?{" "}
         <a href={LINE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-vt-green underline underline-offset-2">
           ทักแอดมิน LINE

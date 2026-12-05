@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { fbq } from "@/components/FacebookPixel";
 import { formatBaht } from "@/lib/pricing";
 
@@ -61,7 +60,7 @@ export default function CheckoutForm({ price }: { price: number }) {
     <form onSubmit={submit} noValidate className="space-y-4">
       <div className="mb-2">
         <h2 className="font-head text-2xl font-bold">ข้อมูลผู้เรียน</h2>
-        <p className="mt-1 text-sm text-vt-muted">กรอกเพียง 3 ช่อง <span className="whitespace-nowrap">แล้วไปหน้าสแกนจ่ายได้ทันทีค่ะ</span></p>
+        <p className="mt-1 text-sm text-vt-muted">กรอกเพียง 3 ช่อง <span className="whitespace-nowrap">แล้วไปหน้าโอนเงินได้ทันทีค่ะ</span></p>
       </div>
 
       {fields.map((f) => (
@@ -97,12 +96,6 @@ export default function CheckoutForm({ price }: { price: number }) {
       <button type="submit" disabled={status === "loading"} className="vt-btn-gold w-full px-8 text-base sm:text-lg">
         {status === "loading" ? "กำลังสร้างออเดอร์..." : `ไปหน้าชำระเงิน ${formatBaht(price)}\u00A0→`}
       </button>
-
-      <p className="text-center text-xs text-vt-muted">
-        <Link href="/member" className="font-semibold text-vt-green underline underline-offset-2">
-          สแกนไม่ได้? โอนผ่านบัญชีแล้วแนบสลิปแทน
-        </Link>
-      </p>
 
       <p className="text-center text-xs leading-relaxed text-vt-muted">🔒 ข้อมูลของคุณเก็บเป็นความลับ ใช้เพื่อการเข้าเรียนเท่านั้น</p>
     </form>

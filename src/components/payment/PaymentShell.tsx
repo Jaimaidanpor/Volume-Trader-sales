@@ -37,7 +37,7 @@ export function PaymentShell({ children, width = "max-w-5xl" }: { children: Reac
 
 // ขั้นตอน 1-2-3 ด้านบนหน้า
 export function PaymentSteps({ current }: { current: 1 | 2 | 3 }) {
-  const steps = ["กรอกข้อมูล", "สแกนจ่าย", "ส่งสลิป"];
+  const steps = ["กรอกข้อมูล", "โอนเงิน", "แนบสลิป"];
   return (
     <ol className="mb-6 flex items-center justify-center gap-2 text-xs text-[#B9C6BD] sm:gap-3 sm:text-sm" aria-label="ขั้นตอนการสมัคร">
       {steps.map((s, i) => {

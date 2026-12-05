@@ -10,7 +10,7 @@ import CheckoutForm from "./CheckoutForm";
 
 export const metadata: Metadata = {
   title: "สมัครเรียน & ชำระเงิน — Volume Trader",
-  description: "กรอกข้อมูลเพื่อสมัครคอร์ส Volume Profile & Order Flow Trading แล้วชำระด้วย QR พร้อมเพย์",
+  description: "กรอกข้อมูลเพื่อสมัครคอร์ส Volume Profile & Order Flow Trading แล้วโอนเข้าบัญชี + แนบสลิป ระบบยืนยันให้ทันที",
   robots: { index: false, follow: false },
 };
 
@@ -72,10 +72,10 @@ export default function CheckoutPage() {
           </div>
 
           <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-[#CFD8D1]">
-            <li className="whitespace-nowrap">🔒 ตรวจสลิปอัตโนมัติ</li>
+            <li className="whitespace-nowrap">🧾 แนบสลิป ตรวจอัตโนมัติ</li>
             <li className="whitespace-nowrap">⚡ ยืนยันการชำระทันที</li>
             <li className="whitespace-nowrap">💬 รับลิงก์ Discord หลังชำระ</li>
-            <li className="whitespace-nowrap">📱 จ่ายได้ทุกแอปธนาคาร</li>
+            <li className="whitespace-nowrap">🏦 โอนจากแอปธนาคารไหนก็ได้</li>
           </ul>
         </section>
 

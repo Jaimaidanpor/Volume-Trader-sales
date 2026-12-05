@@ -5,7 +5,7 @@
 //
 // กำหนดผลลัพธ์ของ "การตรวจสลิปครั้งถัดไป" ด้วย:
 //   curl -X POST localhost:4010/__scenario -d '{"type":"ok","transRef":"T1"}'
-// type: ok | ok_wrong_amount | ok_wrong_receiver | ok_old (minutesAgo) | ok_no_time | fake | no_qr | expired | dup | amount | receiver | bank_delay | quota
+// type: ok | ok_wrong_amount | ok_wrong_receiver | ok_wrong_name | ok_wrong_bank | ok_old (minutesAgo) | ok_no_time | fake | no_qr | expired | dup | amount | receiver | bank_delay | quota
 // ถ้าไม่ตั้ง จะตอบ "ok" พร้อม transRef สุ่ม
 
 import http from "node:http";
@@ -18,14 +18,16 @@ const calls = [];
 // mock Telegram Bot API (ตั้ง TELEGRAM_API_URL=http://localhost:<port> ตอนเทสต์)
 const tg = { calls: [], fail: false };
 
+// ผู้รับค่าเริ่มต้น = บัญชี SCB ของร้าน (423-008067-0) ในรูปแบบปิดบังแบบที่ SlipOK ส่งกลับ
 const receiver = {
-  displayName: process.env.MOCK_RECEIVER_NAME || "นาย ทดสอบ ร",
-  name: "MR. TEST R",
-  proxy: { type: "MSISDN", value: "xxx-xxx-5678" },
-  account: { type: "BANKAC", value: process.env.MOCK_RECEIVER_ACCOUNT || "xxx-x-x6789-x" },
+  displayName: process.env.MOCK_RECEIVER_NAME || "นาย ชัชชัย ศ",
+  name: "MR. CHATCHAI S",
+  proxy: { type: null, value: null },
+  account: { type: "BANKAC", value: process.env.MOCK_RECEIVER_ACCOUNT || "xxx-x-x8067-x" },
 };
+const RECEIVING_BANK = process.env.MOCK_RECEIVING_BANK || "014"; // SCB
 
-function slip({ amount, transRef, when = new Date(), recv = receiver }) {
+function slip({ amount, transRef, when = new Date(), recv = receiver, receivingBank = RECEIVING_BANK }) {
   const th = new Date(when.getTime() + 7 * 3600_000).toISOString();
   return {
     success: true,
@@ -34,7 +36,7 @@ function slip({ amount, transRef, when = new Date(), recv = receiver }) {
     language: "TH",
     transRef: transRef || `MOCK${Date.now()}${Math.floor(Math.random() * 1e6)}`,
     sendingBank: "004",
-    receivingBank: "004",
+    receivingBank,
     transDate: th.slice(0, 10).replace(/-/g, ""),
     transTime: th.slice(11, 19),
     sender: { displayName: "น.ส. ลูกค้า ท", name: "MISS CUSTOMER T", proxy: { type: null, value: null }, account: { type: "BANKAC", value: "xxx-x-x1111-x" } },
@@ -111,6 +113,13 @@ http
             success: true,
             data: slip({ amount, transRef: s.transRef, recv: { displayName: "นาย คนอื่น ข", name: "MR. OTHER K", proxy: { type: null, value: null }, account: { type: "BANKAC", value: "xxx-x-x0000-x" } } }),
           });
+        case "ok_wrong_name": // เลขบัญชี (ส่วนที่เห็น) ตรง แต่ชื่อผู้รับเป็นคนอื่น
+          return send(res, 200, {
+            success: true,
+            data: slip({ amount, transRef: s.transRef, recv: { ...receiver, displayName: "นาย สมปอง ข", name: "MR. SOMPONG K" } }),
+          });
+        case "ok_wrong_bank": // ชื่อ/เลขที่เห็นตรง แต่โอนเข้าธนาคารอื่น (กสิกร 004)
+          return send(res, 200, { success: true, data: slip({ amount, transRef: s.transRef, receivingBank: "004" }) });
         case "ok_old":
           return send(res, 200, { success: true, data: slip({ amount, transRef: s.transRef, when: new Date(Date.now() - (s.minutesAgo ? s.minutesAgo * 60_000 : 3 * 86400_000)) }) });
         case "ok_no_time": {

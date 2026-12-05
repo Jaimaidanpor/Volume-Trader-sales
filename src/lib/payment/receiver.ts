@@ -46,27 +46,38 @@ export function nameMatches(slipName: string | undefined, accepted: string[]): b
   });
 }
 
+// กติกา (โหมดโอนเข้าบัญชี SCB):
+// 1) ถ้าสลิปบอกธนาคารผู้รับ (receivingBank) ต้องอยู่ใน bankCodes (SCB = 014)
+// 2) ถ้าสลิปมีเลขบัญชี/พร้อมเพย์ที่มองเห็น ≥ 3 หลัก ต้องตรงกับบัญชีที่ตั้งไว้ (เทียบเฉพาะหลักที่เห็น)
+// 3) ถ้าสลิปมีชื่อผู้รับ ต้องตรงแบบ prefix (ไทย/อังกฤษ ไม่สนตัวพิมพ์/คำนำหน้า)
+// 4) ต้องมีอย่างน้อย 1 อย่างที่ยืนยันได้ (เลขบัญชีตรง หรือชื่อตรง)
 export function receiverMatches(
   receiver: SlipParty | undefined,
-  cfg: { names: string[]; accounts: string[]; promptpayId: string }
+  cfg: { names: string[]; accounts: string[]; promptpayId: string; bankCodes?: string[] },
+  receivingBank?: string | null
 ): { ok: boolean; detail: string } {
   if (!receiver) return { ok: false, detail: "สลิปไม่มีข้อมูลผู้รับ" };
+
+  const bankCodes = (cfg.bankCodes ?? []).filter(Boolean);
+  if (receivingBank && bankCodes.length > 0 && !bankCodes.includes(String(receivingBank).padStart(3, "0"))) {
+    return { ok: false, detail: `ธนาคารผู้รับไม่ตรง (${receivingBank})` };
+  }
+
   const acct = receiver.account?.value ?? "";
   const proxy = receiver.proxy?.value ?? "";
   const expectedNumbers = [...cfg.accounts, cfg.promptpayId].filter(Boolean);
-
   const numberHit = expectedNumbers.some((n) => maskedDigitsMatch(acct, n) || maskedDigitsMatch(proxy, n));
-  const nameHit =
-    nameMatches(receiver.displayName, cfg.names) || nameMatches(receiver.name, cfg.names);
-
-  // ถ้าตั้งเลขบัญชีไว้และสลิปมีเลขบัญชีที่อ่านได้ แต่ไม่ตรงเลย → ไม่ผ่าน แม้ชื่อจะคล้าย
-  const acctVisible = (acct + proxy).replace(/\D/g, "").length >= 3;
-  if (cfg.accounts.length > 0 && acctVisible && !numberHit) {
+  const acctVisible = acct.replace(/\D/g, "").length >= 3 || proxy.replace(/\D/g, "").length >= 3;
+  if (acctVisible && !numberHit) {
     return { ok: false, detail: `เลขบัญชีผู้รับไม่ตรง (${acct || proxy})` };
   }
-  if (numberHit || nameHit) return { ok: true, detail: numberHit ? "เลขบัญชีตรง" : "ชื่อผู้รับตรง" };
-  return {
-    ok: false,
-    detail: `ผู้รับในสลิป: ${receiver.displayName || receiver.name || "-"} ${acct || proxy}`.trim(),
-  };
+
+  const slipNames = [receiver.displayName, receiver.name].filter((n): n is string => !!n && n.trim().length > 0);
+  const nameHit = slipNames.some((n) => nameMatches(n, cfg.names));
+  if (slipNames.length > 0 && !nameHit) {
+    return { ok: false, detail: `ชื่อผู้รับไม่ตรง (${slipNames.join(" / ")})` };
+  }
+
+  if (numberHit || nameHit) return { ok: true, detail: [numberHit && "เลขบัญชีตรง", nameHit && "ชื่อผู้รับตรง"].filter(Boolean).join(" + ") };
+  return { ok: false, detail: "สลิปไม่มีเลขบัญชีหรือชื่อผู้รับที่ยืนยันได้" };
 }

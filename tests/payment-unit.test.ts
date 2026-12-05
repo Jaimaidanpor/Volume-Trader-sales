@@ -69,10 +69,36 @@ test("ชื่อผู้รับ: ตัดคำนำหน้า เท�
   assert.equal(nameMatches("นาย คนอื่น ข", ["ชัชชัย ศรีคำลือ"]), false);
 });
 
-test("receiverMatches: เลขบัญชีไม่ตรงต้องไม่ผ่านแม้ชื่อคล้าย", () => {
-  const cfg = { names: ["ชัชชัย ศรีคำลือ"], accounts: ["0281780034"], promptpayId: "0812345678" };
-  assert.equal(receiverMatches({ displayName: "นาย ชัชชัย ศ", account: { value: "xxx-x-x8003-x" } }, cfg).ok, true);
-  assert.equal(receiverMatches({ displayName: "นาย ชัชชัย ศ", account: { value: "xxx-x-x1111-x" } }, cfg).ok, false);
-  assert.equal(receiverMatches({ displayName: "นาย ใครก็ได้", proxy: { value: "xxx-xxx-5678" } }, cfg).ok, true);
-  assert.equal(receiverMatches(undefined, cfg).ok, false);
+// บัญชีรับเงินจริงของโหมดโอนเข้าบัญชี: SCB 423-008067-0 ชัชชัย ศรีคำลือ / CHATCHAI SRIKHAMLUR
+const SCB = { names: ["ชัชชัย ศรีคำลือ", "CHATCHAI SRIKHAMLUR"], accounts: ["4230080670"], promptpayId: "", bankCodes: ["014"] };
+
+test("SCB: เลขบัญชีปิดบังแบบ SlipOK (xxx-x-x8067-x) ตรง", () => {
+  assert.equal(maskedDigitsMatch("xxx-x-x8067-x", "4230080670"), true);
+  assert.equal(maskedDigitsMatch("xxx-xxx067-0", "4230080670"), true);
+  assert.equal(maskedDigitsMatch("xxx-x-x8068-x", "4230080670"), false);
+});
+
+test("SCB: ชื่อ partial ไทย/อังกฤษ ไม่สนตัวพิมพ์/คำนำหน้า", () => {
+  for (const n of ["นาย ชัชชัย ศ", "ชัชชัย ศรีคำลือ", "MR. CHATCHAI S", "Mr Chatchai Srikhamlur", "chatchai sri"]) {
+    assert.equal(nameMatches(n, SCB.names), true, n);
+  }
+  assert.equal(nameMatches("นาย ชัยวัฒน์ ก", SCB.names), false);
+  assert.equal(nameMatches("MR. SOMPONG K", SCB.names), false);
+});
+
+test("SCB receiverMatches: ผ่านเมื่อบัญชี+ชื่อ+ธนาคารตรง", () => {
+  const r = { displayName: "นาย ชัชชัย ศ", name: "MR. CHATCHAI S", account: { value: "xxx-x-x8067-x" } };
+  assert.equal(receiverMatches(r, SCB, "014").ok, true);
+  assert.equal(receiverMatches(r, SCB, undefined).ok, true); // สลิปไม่บอกธนาคาร → ไม่บังคับ
+  assert.equal(receiverMatches({ account: { value: "xxx-x-x8067-x" } }, SCB, "014").ok, true); // ไม่มีชื่อแต่เลขตรง
+  assert.equal(receiverMatches({ displayName: "นาย ชัชชัย ศ" }, SCB, "014").ok, true); // ไม่มีเลขแต่ชื่อตรง
+});
+
+test("SCB receiverMatches: ไม่ผ่านเมื่อบัญชี/ชื่อ/ธนาคารไม่ตรง", () => {
+  const ok = { displayName: "นาย ชัชชัย ศ", name: "MR. CHATCHAI S", account: { value: "xxx-x-x8067-x" } };
+  assert.equal(receiverMatches({ ...ok, account: { value: "xxx-x-x1111-x" } }, SCB, "014").ok, false); // เลขอื่น
+  assert.equal(receiverMatches({ ...ok, displayName: "นาย สมปอง ข", name: "MR. SOMPONG K" }, SCB, "014").ok, false); // ชื่ออื่น
+  assert.equal(receiverMatches(ok, SCB, "004").ok, false); // ธนาคารอื่น
+  assert.equal(receiverMatches({}, SCB, "014").ok, false); // ไม่มีข้อมูลยืนยัน
+  assert.equal(receiverMatches(undefined, SCB, "014").ok, false);
 });

@@ -101,7 +101,7 @@ export async function verifySlip(orderId: string, slipDataUrl: string): Promise<
           `ยอดเงินในสลิป${r.data?.amount != null ? ` (฿${baht(r.data.amount)})` : ""} ไม่ตรงกับยอดที่ต้องชำระ (฿${baht(order.amount)}) ค่ะ`
         );
       case 1014:
-        return fail("wrong_receiver", "บัญชีผู้รับในสลิปไม่ใช่บัญชีของเรา กรุณาโอนผ่าน QR บนหน้านี้เท่านั้นค่ะ");
+        return fail("wrong_receiver", "บัญชีผู้รับในสลิปไม่ใช่บัญชีของเรา กรุณาโอนเข้าบัญชีที่แสดงบนหน้านี้เท่านั้นค่ะ");
       case 1005:
       case 1006:
         return fail("bad_image", "ระบบอ่านรูปนี้ไม่ได้ กรุณาแนบรูปสลิปที่ชัดเจน (JPG/PNG) ค่ะ");
@@ -130,10 +130,10 @@ export async function verifySlip(orderId: string, slipDataUrl: string): Promise<
     return fail("amount_mismatch", `ยอดเงินในสลิป (฿${baht(Number(d.amount))}) ไม่ตรงกับยอดที่ต้องชำระ (฿${baht(order.amount)}) ค่ะ`);
   }
 
-  const recv = receiverMatches(d.receiver, { ...cfg.receiver, promptpayId: cfg.promptpayId });
+  const recv = receiverMatches(d.receiver, { ...cfg.receiver, promptpayId: cfg.promptpayId }, d.receivingBank);
   if (!recv.ok) {
     console.warn("receiver mismatch", order.id, recv.detail);
-    return fail("wrong_receiver", "บัญชีผู้รับในสลิปไม่ใช่บัญชีของเรา กรุณาโอนผ่าน QR บนหน้านี้เท่านั้นค่ะ");
+    return fail("wrong_receiver", "บัญชีผู้รับในสลิปไม่ใช่บัญชีของเรา กรุณาโอนเข้าบัญชีที่แสดงบนหน้านี้เท่านั้นค่ะ");
   }
 
   const t = slipTime(d);
@@ -141,7 +141,7 @@ export async function verifySlip(orderId: string, slipDataUrl: string): Promise<
     // ไม่มีเวลาโอนในสลิป = ยืนยันไม่ได้ว่าเป็นการโอนครั้งนี้ → ไม่ผ่าน (ให้แอดมินตรวจเอง)
     return fail("old_slip", "ระบบอ่านเวลาโอนในสลิปไม่ได้ กรุณาแนบสลิปตัวเต็มจากแอปธนาคาร หรือติดต่อแอดมินทาง LINE ค่ะ");
   }
-  // สลิปต้องโอน "หลังสร้างออเดอร์" (QR แสดงหลังสร้างออเดอร์เท่านั้น) — เผื่อนาฬิกาธนาคาร/เซิร์ฟเวอร์คลาดกันได้ SLIP_GRACE_MINUTES
+  // สลิปต้องโอน "หลังสร้างออเดอร์" (เลขบัญชี/ยอดแสดงหลังสร้างออเดอร์) — เผื่อนาฬิกาธนาคาร/เซิร์ฟเวอร์คลาดกันได้ SLIP_GRACE_MINUTES
   const earliest = new Date(order.createdAt).getTime() - cfg.slipGraceMinutes * 60_000;
   if (t.getTime() < earliest) {
     return fail("old_slip", "สลิปนี้เป็นรายการโอนก่อนสร้างออเดอร์ กรุณาใช้สลิปของการโอนครั้งนี้ค่ะ");

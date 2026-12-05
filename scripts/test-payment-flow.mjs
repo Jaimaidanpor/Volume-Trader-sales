@@ -8,7 +8,9 @@ const BASE = process.env.BASE_URL || "http://localhost:3000";
 const MOCK = process.env.MOCK_URL || "http://localhost:4010";
 const OUTBOX = process.env.OUTBOX_FILE;
 const EXPECT_PRICE = Number(process.env.EXPECT_PRICE || 5900);
-const EXPECT_PROMPTPAY = process.env.EXPECT_PROMPTPAY || "0812345678";
+// ว่าง = โหมดโอนเข้าเลขบัญชี (ค่าเริ่มต้น) — ข้ามเทสต์ QR ผ่าน HTTP (QR ยังมี unit test)
+const EXPECT_PROMPTPAY = process.env.EXPECT_PROMPTPAY || "";
+const EXPECT_ACCOUNT = process.env.EXPECT_ACCOUNT_NO || "423-008067-0";
 const EXPECT_ACCESS = process.env.EXPECT_ACCESS_URL || "https://discord.gg/";
 const results = [];
 let failed = 0;
@@ -94,7 +96,22 @@ async function main() {
   const pub = await j("GET", `/api/orders/${A}`);
   record(`ดูออเดอร์: ยอด ${EXPECT_PRICE} (จาก src/lib/pricing.ts) + ซ่อนอีเมล + ไม่หลุดเบอร์`, pub.json?.order?.amount === EXPECT_PRICE && pub.json.order.emailMasked.includes("***") && !JSON.stringify(pub.json).includes("0899999999"), pub.json?.order?.emailMasked);
 
-  // 3) QR decode
+  // 2.5) โหมดโอนเข้าบัญชี: /checkout เปิดรับเงินได้โดยไม่มี PROMPTPAY_ID + หน้า /pay แสดงบัญชี SCB + ยอด
+  const coHtml = await (await fetch(`${BASE}/checkout`)).text();
+  record(
+    "/checkout เปิดรับเงินได้ (มีฟอร์ม ไม่ขึ้น 'กำลังจะเปิด')" + (EXPECT_PROMPTPAY ? "" : " โดยไม่ตั้ง PROMPTPAY_ID"),
+    coHtml.includes('id="co-email"') && !coHtml.includes("กำลังจะเปิด")
+  );
+  const payHtml = await (await fetch(`${BASE}/pay/${A}`)).text();
+  record(
+    "/pay แสดงการ์ดบัญชี: ธนาคารไทยพาณิชย์ + ชื่อบัญชี + เลขบัญชี + ยอด + ปุ่มคัดลอก" + (EXPECT_PROMPTPAY ? "" : " (ไม่มี QR)"),
+    payHtml.includes("ธนาคารไทยพาณิชย์") && payHtml.includes("ชัชชัย ศรีคำลือ") && payHtml.includes(EXPECT_ACCOUNT) &&
+      payHtml.includes("5,900.00") && payHtml.includes("คัดลอกเลขบัญชี") && payHtml.includes("คัดลอกยอด") &&
+      (EXPECT_PROMPTPAY ? true : !payHtml.includes("THAI QR PAYMENT"))
+  );
+
+  // 3) QR decode (เฉพาะเมื่อตั้ง PROMPTPAY_ID)
+  if (EXPECT_PROMPTPAY) {
   const qr = await j("GET", `/api/orders/${A}/qr`);
   const payload = decodeQrPng(Buffer.from(qr.json.qr.split(",")[1], "base64"));
   const chk = payload ? checkPromptPayPayload(payload, EXPECT_PRICE, EXPECT_PROMPTPAY) : { ok: false };
@@ -106,6 +123,10 @@ async function main() {
   await new Promise((r) => setTimeout(r, 1100));
   const renew = await j("POST", `/api/orders/${A}/qr`);
   record("ขอ QR ใหม่: ต่ออายุ", new Date(renew.json.qrExpiresAt) > new Date(exp1), renew.json.qrExpiresAt);
+  } else {
+    const noQr = await j("GET", `/api/orders/${A}/qr`);
+    record("ไม่ตั้ง PROMPTPAY_ID → API QR ไม่ออก QR (503)", noQr.status === 503);
+  }
 
   // 4) failure cases on order A
   const cases = [
@@ -114,7 +135,9 @@ async function main() {
     ["ไม่พบรายการในธนาคาร (SlipOK 1011)", { type: "expired" }, "fake_slip"],
     ["ยอดไม่ตรง (SlipOK 1013)", { type: "amount", amount: 59 }, "amount_mismatch"],
     ["ยอดไม่ตรง (SlipOK ผ่าน แต่ยอด 5,899 — ตรวจเอง)", { type: "ok_wrong_amount" }, "amount_mismatch"],
-    ["บัญชีผู้รับไม่ใช่ของร้าน (ตรวจเอง)", { type: "ok_wrong_receiver" }, "wrong_receiver"],
+    ["บัญชีผู้รับไม่ใช่ของร้าน — เลขบัญชี+ชื่ออื่น (ตรวจเอง)", { type: "ok_wrong_receiver" }, "wrong_receiver"],
+    ["เลขบัญชีที่เห็นตรง แต่ชื่อผู้รับคนอื่น (ตรวจเอง)", { type: "ok_wrong_name" }, "wrong_receiver"],
+    ["ชื่อ/เลขตรง แต่ธนาคารผู้รับไม่ใช่ SCB 014 (ตรวจเอง)", { type: "ok_wrong_bank" }, "wrong_receiver"],
     ["บัญชีผู้รับไม่ตรง (SlipOK 1014)", { type: "receiver" }, "wrong_receiver"],
     ["สลิปเก่าก่อนสร้างออเดอร์", { type: "ok_old" }, "old_slip"],
     ["สลิปโอนก่อนสร้างออเดอร์ 5 นาที (เกิน grace 2 นาที)", { type: "ok_old", minutesAgo: 5 }, "old_slip"],
@@ -157,8 +180,10 @@ async function main() {
   const again = await verify(A);
   record("ส่งซ้ำบนออเดอร์ที่จ่ายแล้ว → ตอบ paid (ไม่เรียก SlipOK ซ้ำ)", again.json?.ok === true && (await (await fetch(`${MOCK}/__calls`)).json()).length === calls.length);
 
-  const qrPaid = await j("GET", `/api/orders/${A}/qr`);
-  record("ออเดอร์จ่ายแล้ว → ไม่ออก QR (409)", qrPaid.status === 409);
+  if (EXPECT_PROMPTPAY) {
+    const qrPaid = await j("GET", `/api/orders/${A}/qr`);
+    record("ออเดอร์จ่ายแล้ว → ไม่ออก QR (409)", qrPaid.status === 409);
+  }
 
   // 6) duplicate slip on another order
   const B = await newOrder("สมหญิง ทดสอบ");

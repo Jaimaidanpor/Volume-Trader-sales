@@ -2,7 +2,17 @@ import "server-only";
 import { DEFAULT_ACCESS_LABEL } from "./messages";
 
 // อ่านค่าตั้งค่าระบบชำระเงินจาก env (ฝั่ง server เท่านั้น)
-// ห้าม hardcode เลขพร้อมเพย์ / คีย์ / ชื่อบัญชี ไว้ในโค้ด
+// ห้าม hardcode คีย์/ความลับในโค้ด — ยกเว้นข้อมูลบัญชีรับโอนด้านล่าง ซึ่งเป็นข้อมูลสาธารณะที่ลูกค้าเห็นอยู่แล้ว (override ด้วย env ได้)
+
+// บัญชีรับเงินค่าเริ่มต้น (คุณ Big อนุมัติ 2026-12-05): โอนเข้าเลขบัญชี + แนบสลิป แล้วตรวจด้วย SlipOK
+export const DEFAULT_BANK = {
+  code: "014", // รหัสธนาคารไทยพาณิชย์ (receivingBank ใน SlipOK)
+  name: "ธนาคารไทยพาณิชย์",
+  shortName: "SCB",
+  accountName: "ชัชชัย ศรีคำลือ",
+  accountNameEn: "CHATCHAI SRIKHAMLUR",
+  accountNo: "423-008067-0",
+};
 
 const list = (v?: string) =>
   (v ?? "")
@@ -12,7 +22,15 @@ const list = (v?: string) =>
 
 export function paymentConfig() {
   return {
+    // ไม่บังคับ: ว่าง = โหมดโอนเข้าเลขบัญชี (ค่าเริ่มต้น) | ตั้งค่า = โชว์ QR พร้อมเพย์เพิ่มเหนือการ์ดบัญชี
     promptpayId: (process.env.PROMPTPAY_ID ?? "").replace(/\D/g, ""),
+    bank: {
+      code: process.env.BANK_CODE || DEFAULT_BANK.code,
+      name: process.env.BANK_NAME || DEFAULT_BANK.name,
+      shortName: process.env.BANK_SHORT_NAME || DEFAULT_BANK.shortName,
+      accountName: process.env.BANK_ACCOUNT_NAME || DEFAULT_BANK.accountName,
+      accountNo: process.env.BANK_ACCOUNT_NO || DEFAULT_BANK.accountNo, // แสดงตามที่ใส่ (มีขีดได้)
+    },
     slipok: {
       apiKey: process.env.SLIPOK_API_KEY ?? "",
       branchId: process.env.SLIPOK_BRANCH_ID ?? "",
@@ -20,11 +38,19 @@ export function paymentConfig() {
       // log=true ให้ SlipOK ตรวจสลิปซ้ำ/บัญชีผู้รับให้อีกชั้น (เราก็ตรวจซ้ำเองอยู่แล้ว)
       log: process.env.SLIPOK_LOG !== "0",
     },
+    // ใช้เทียบกับ "ผู้รับ" ในสลิป — ค่าเริ่มต้น = บัญชีด้านบน
     receiver: {
-      // ชื่อผู้รับที่ยอมรับ (บางส่วนก็ได้ เช่น "ชัชชัย ศ", "CHATCHAI S") คั่นด้วย ,
-      names: list(process.env.RECEIVER_NAMES),
-      // เลขบัญชีธนาคารที่รับเงิน (ตัวเลขล้วน) คั่นด้วย , ถ้ามีหลายบัญชี
-      accounts: list(process.env.RECEIVER_ACCOUNT_NO).map((s) => s.replace(/\D/g, "")),
+      // ชื่อผู้รับที่ยอมรับ (เทียบแบบ prefix ไม่สนตัวพิมพ์/คำนำหน้า เช่น สลิปขึ้น "นาย ชัชชัย ศ", "MR. CHATCHAI S") คั่นด้วย ,
+      names: list(process.env.RECEIVER_NAMES).length
+        ? list(process.env.RECEIVER_NAMES)
+        : [process.env.BANK_ACCOUNT_NAME || DEFAULT_BANK.accountName, DEFAULT_BANK.accountNameEn],
+      // เลขบัญชีที่รับเงิน (ตัวเลขล้วน) คั่นด้วย , ถ้ามีหลายบัญชี
+      accounts: (list(process.env.RECEIVER_ACCOUNT_NO).length
+        ? list(process.env.RECEIVER_ACCOUNT_NO)
+        : [process.env.BANK_ACCOUNT_NO || DEFAULT_BANK.accountNo]
+      ).map((s) => s.replace(/\D/g, "")),
+      // รหัสธนาคารผู้รับที่ยอมรับ (เทียบกับ receivingBank ถ้าสลิปมี)
+      bankCodes: [process.env.BANK_CODE || DEFAULT_BANK.code],
     },
     qrTtlMinutes: Number(process.env.QR_TTL_MINUTES || 15),
     maxSlipAttempts: Number(process.env.SLIP_MAX_ATTEMPTS || 8),
@@ -51,11 +77,10 @@ export type PaymentConfig = ReturnType<typeof paymentConfig>;
 export function missingPaymentEnv(): string[] {
   const c = paymentConfig();
   const missing: string[] = [];
-  if (!c.promptpayId) missing.push("PROMPTPAY_ID");
   if (!c.slipok.apiKey) missing.push("SLIPOK_API_KEY");
   if (!c.slipok.branchId) missing.push("SLIPOK_BRANCH_ID");
-  if (c.receiver.names.length === 0 && c.receiver.accounts.length === 0)
-    missing.push("RECEIVER_NAMES หรือ RECEIVER_ACCOUNT_NO");
+  // PROMPTPAY_ID ไม่บังคับแล้ว (โหมดโอนเข้าเลขบัญชี) — บัญชีรับเงินมีค่าเริ่มต้นเสมอ
+  if (c.receiver.accounts.filter(Boolean).length === 0) missing.push("BANK_ACCOUNT_NO");
   // บังคับมี Telegram — ไม่งั้นคุณ Big จะไม่รู้ว่ามีคนจ่ายแล้ว (ช่องทางแจ้งเตือนเดียว)
   if (!c.telegram.token) missing.push("TELEGRAM_BOT_TOKEN");
   if (!c.telegram.chatId) missing.push("TELEGRAM_CHAT_ID");
