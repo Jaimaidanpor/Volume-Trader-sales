@@ -1,12 +1,19 @@
 /**
- * Volume Trader — ระบบออเดอร์ (QR พร้อมเพย์ + SlipOK)
- * วางโค้ดนี้ใน Apps Script ของ Google Sheet ตัวใหม่ "ออเดอร์ Volume Trader"
- * (แยกจาก Sheet สมาชิกเดิม เพื่อไม่ให้กระทบหน้า /member ที่ใช้งานจริงอยู่)
+ * Volume Trader — ระบบออเดอร์ (โอนเข้าบัญชี + SlipOK)
  *
- * ต้องตั้ง Script Properties (Project Settings → Script properties):
+ * วิธีใช้: สร้างเป็น "โปรเจกต์ Apps Script แยก" (standalone) ที่ https://script.google.com
+ * แล้วให้เปิด Google Sheet สมาชิกเดิม ("สมาชิก Volume Trader") ผ่าน Script property SHEET_ID
+ * → ออเดอร์จะถูกเก็บในแท็บ "Orders" ที่ต่อท้ายสุดของ Sheet เดิม
+ *
+ * ⚠️ ไม่ต้องแตะ/ไม่ต้อง redeploy สคริปต์ของหน้า /member (สคริปต์นั้นใช้แท็บแรก getSheets()[0])
+ *    โค้ดนี้สร้างแท็บ Orders ไว้ "ท้ายสุด" เสมอ — ห้ามลากแท็บ Orders ไปไว้เป็นแท็บแรก
+ *
+ * Script Properties (Project Settings → Script properties):
+ *   SHEET_ID    = ไอดีของ Google Sheet เดิม (ส่วนกลางของ URL ระหว่าง /d/ กับ /edit)
+ *                 ถ้าไม่ตั้ง จะใช้ Sheet ที่สคริปต์ผูกอยู่ (กรณีวางโค้ดใน Extensions → Apps Script ของ Sheet)
  *   SECRET      = รหัสลับยาว ๆ ค่าเดียวกับ ORDERS_SCRIPT_SECRET ใน Vercel
- *   FOLDER_ID   = (ไม่บังคับ) ไอดีโฟลเดอร์ Drive ที่เก็บสลิปออเดอร์ที่จ่ายแล้ว
- * ดูขั้นตอนทั้งหมดใน PAYMENT_SETUP.md
+ *   FOLDER_ID   = (ไม่บังคับ) ไอดีโฟลเดอร์ Drive เก็บสลิป — ใช้โฟลเดอร์สลิปเดิมของ /member ได้
+ * ดูขั้นตอนทั้งหมดใน PAYMENT_SETUP.md (ขั้นที่ 2)
  */
 
 var SHEET_NAME = "Orders";
@@ -36,11 +43,21 @@ function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function sheet_() {
+// เปิด Spreadsheet: SHEET_ID (standalone) → ถ้าไม่ตั้ง ใช้ Sheet ที่สคริปต์ผูกอยู่
+function spreadsheet_() {
+  var id = (PropertiesService.getScriptProperties().getProperty("SHEET_ID") || "").trim();
+  if (id) return SpreadsheetApp.openById(id);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error("ยังไม่ได้ตั้ง Script property SHEET_ID (สคริปต์นี้ไม่ได้ผูกกับ Sheet)");
+  return ss;
+}
+
+function sheet_() {
+  var ss = spreadsheet_();
   var sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
+    // ต่อท้ายสุดเสมอ — ไม่เปลี่ยนลำดับแท็บแรกที่หน้า /member ใช้ (getSheets()[0])
+    sh = ss.insertSheet(SHEET_NAME, ss.getSheets().length);
     sh.appendRow(COLS);
     sh.setFrozenRows(1);
     // เก็บทุกช่องเป็นข้อความ กันเบอร์โทรขึ้นต้น 0 หาย / วันที่ถูกแปลง
@@ -162,9 +179,30 @@ function saveSlip_(dataUrl, orderId) {
   return folder.createFile(blob).getUrl();
 }
 
-// กด Run ฟังก์ชันนี้ 1 ครั้งในหน้า Apps Script เพื่อขอสิทธิ์ Sheet/Drive/Gmail และสร้างแท็บ Orders
+// กด Run ฟังก์ชันนี้ 1 ครั้งในหน้า Apps Script เพื่อขอสิทธิ์ทั้งหมด และสร้างแท็บ Orders
+// สิทธิ์ที่จะถูกถาม (ตรวจจากโค้ดอัตโนมัติ): Google Sheets (เปิด Sheet ด้วย SHEET_ID),
+// Google Drive (บันทึกสลิป), ส่งอีเมลในนามคุณ (อีเมลยืนยันถึงลูกค้า)
+// ผลลัพธ์ดูได้ที่ Execution log ด้านล่าง
 function setup() {
-  sheet_();
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty("SECRET")) throw new Error("ยังไม่ได้ตั้ง Script property SECRET");
+
+  var ss = spreadsheet_();
+  var firstBefore = ss.getSheets()[0].getName();
+  var sh = sheet_();
+  var tabs = ss.getSheets().map(function (s) { return s.getName(); });
+  if (tabs[0] !== firstBefore) throw new Error("ลำดับแท็บแรกเปลี่ยน (" + firstBefore + " → " + tabs[0] + ") — กรุณาลากแท็บ " + firstBefore + " กลับไปไว้แรกสุด");
+  if (tabs[0] === SHEET_NAME && tabs.length > 1) throw new Error("แท็บ Orders อยู่เป็นแท็บแรก — กรุณาลากไปไว้ท้ายสุด (หน้า /member ใช้แท็บแรก)");
+
+  // Drive: ถ้าตั้ง FOLDER_ID ให้ตรวจว่าเปิดโฟลเดอร์ได้จริง
+  var folderId = (props.getProperty("FOLDER_ID") || "").trim();
+  var folderName = folderId ? DriveApp.getFolderById(folderId).getName() : "(ไม่ได้ตั้ง — จะสร้างโฟลเดอร์ \"" + SLIP_FOLDER + "\" เองเมื่อมีสลิปแรก)";
   DriveApp.getRootFolder();
-  MailApp.getRemainingDailyQuota();
+  var quota = MailApp.getRemainingDailyQuota();
+
+  Logger.log("✅ setup สำเร็จ");
+  Logger.log("Sheet: " + ss.getName() + " | แท็บ: " + tabs.join(", ") + " | แท็บแรก (ของ /member): " + tabs[0]);
+  Logger.log("แท็บออเดอร์: " + sh.getName() + " (" + Math.max(0, sh.getLastRow() - 1) + " ออเดอร์)");
+  Logger.log("โฟลเดอร์สลิป: " + folderName);
+  Logger.log("โควตาอีเมลวันนี้เหลือ: " + quota);
 }

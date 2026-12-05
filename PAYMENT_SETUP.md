@@ -6,7 +6,7 @@ Flow ของลูกค้า (เมื่อเปิด flag): ปุ่�
 
 > โหมดนี้ไม่ใช้ QR พร้อมเพย์ (บัญชียังไม่ได้ผูกพร้อมเพย์) — ถ้าในอนาคตตั้ง `PROMPTPAY_ID` หน้า /pay จะโชว์ QR เพิ่มเหนือการ์ดบัญชีเอง
 → ผ่าน: หน้า "ชำระเงินสำเร็จ" พร้อมปุ่มลิงก์เชิญ Discord (`PAID_ACCESS_URL`) + อีเมลลิงก์เดียวกันถึงลูกค้า
-  + ข้อความว่า "ทีมงานจะเปิดสิทธิ์ดูวิดีโอให้ทาง Gmail ภายใน 24 ชม." (ทีมงานทำมือจาก Sheet ออเดอร์)
+  + ข้อความว่า "ทีมงานจะเปิดสิทธิ์ดูวิดีโอให้ทาง Gmail ภายใน 24 ชม." (ทีมงานทำมือจากแท็บ Orders ใน Sheet สมาชิก)
 → แจ้งคุณ Big ทาง **Telegram อย่างเดียว** (ถ้า Telegram ล่ม ลูกค้ายังได้ผลสำเร็จตามปกติ ระบบแค่ log ไว้ — เช็กได้ใน Sheet)
 
 ช่องทางสำรอง: หน้า `/member` (ส่งข้อมูล + สลิปผ่านแบบฟอร์ม ทีมงานตรวจเอง) ยังเปิดอยู่ หน้า /pay มีลิงก์
@@ -35,16 +35,52 @@ Flow ของลูกค้า (เมื่อเปิด flag): ปุ่�
    — ระบบส่ง `log=true` ทุกครั้ง SlipOK จึงตรวจให้อีกชั้นว่าโอนเข้าบัญชีนี้จริง (ไม่ตรงจะตอบ code 1014) และกันสลิปซ้ำ (1012)
 4. คัดลอก **API Key** → `SLIPOK_API_KEY` และ **Branch ID** → `SLIPOK_BRANCH_ID`
 
-## ขั้นที่ 2 — สร้าง Google Sheet เก็บออเดอร์ (แยกจาก Sheet สมาชิกเดิม)
-1. สร้าง Google Sheet ใหม่ ชื่อ **"ออเดอร์ Volume Trader"**
-2. Extensions → Apps Script → ลบโค้ดเดิม → วางโค้ดทั้งหมดจากไฟล์ `apps-script/orders.gs` → Save
-3. Project Settings (⚙️) → Script properties → เพิ่ม
-   - `SECRET` = รหัสลับยาว ๆ ที่สุ่มเอง (ค่าเดียวกับ `ORDERS_SCRIPT_SECRET`)
-   - `FOLDER_ID` = (ไม่บังคับ) ไอดีโฟลเดอร์ Drive ที่จะเก็บสลิปของออเดอร์ที่จ่ายแล้ว
-4. เลือกฟังก์ชัน `setup` → กด Run 1 ครั้ง → อนุญาตสิทธิ์ (Sheet / Drive / ส่งอีเมลถึงลูกค้า)
-5. Deploy → New deployment → Web app → Execute as **Me**, Who has access **Anyone** → Deploy
-6. คัดลอก Web app URL → `ORDERS_SCRIPT_URL`
-   (แก้โค้ดทีหลังต้อง Deploy → Manage deployments → New version ทุกครั้ง เหมือนของ /member)
+## ขั้นที่ 2 — ให้ออเดอร์ไปเก็บใน Google Sheet เดิม ("สมาชิก Volume Trader")
+
+ออเดอร์จะไปอยู่ใน**แท็บใหม่ชื่อ "Orders"** ต่อท้ายใน Sheet เดิม ไม่ต้องสร้าง Sheet ใหม่
+เราจะสร้าง "สคริปต์ตัวใหม่" แยกต่างหาก — **ไม่ต้องแตะสคริปต์เดิมของหน้า /member เลย** (หน้า /member ทำงานต่อได้ตามปกติ)
+
+**ก. หาไอดีของ Sheet เดิม (SHEET_ID)**
+1. เปิด Google Sheet **"สมาชิก Volume Trader"**
+2. ดูที่ช่อง URL ด้านบน จะหน้าตาแบบนี้
+   `https://docs.google.com/spreadsheets/d/`**`1AbCdEfGh...XyZ`**`/edit#gid=0`
+3. คัดลอกเฉพาะส่วนตัวหนา (ระหว่าง `/d/` กับ `/edit`) เก็บไว้ — นี่คือ **SHEET_ID**
+
+**ข. (ไม่บังคับ) หาไอดีโฟลเดอร์สลิปเดิม (FOLDER_ID)**
+1. เปิด Google Drive → เข้าไปในโฟลเดอร์ที่เก็บสลิปของหน้า /member อยู่แล้ว
+2. URL จะเป็น `https://drive.google.com/drive/folders/`**`1XyZ...`** → คัดลอกส่วนตัวหนา = **FOLDER_ID**
+3. ถ้าไม่ใส่ ระบบจะสร้างโฟลเดอร์ "Volume Trader - สลิปออเดอร์" ให้เองตอนมีสลิปแรก
+
+**ค. สร้างสคริปต์ตัวใหม่**
+1. เปิด https://script.google.com (ล็อกอินด้วย Gmail เดียวกับเจ้าของ Sheet) → กด **"โครงการใหม่ / New project"**
+2. กดชื่อ "Untitled project" มุมซ้ายบน → ตั้งชื่อว่า **"Volume Trader - Orders"**
+3. ลบโค้ดเดิมในไฟล์ `Code.gs` ให้หมด → วางโค้ดทั้งหมดจากไฟล์ `apps-script/orders.gs` → กด 💾 Save
+
+**ง. ตั้งค่า Script properties**
+1. แถบซ้ายกด ⚙️ **Project Settings** → เลื่อนลงล่างสุด → **Script properties** → **Add script property**
+2. เพิ่มทีละบรรทัด:
+   - `SHEET_ID` = ไอดีจากข้อ ก.
+   - `SECRET` = รหัสลับยาว ๆ ที่สุ่มเอง (เช่น ตัวอักษร+ตัวเลข 30 ตัวขึ้นไป) — **ต้องเป็นค่าเดียวกับ `ORDERS_SCRIPT_SECRET` ใน Vercel**
+   - `FOLDER_ID` = ไอดีจากข้อ ข. (ถ้ามี)
+3. กด **Save script properties**
+
+**จ. กด Run setup เพื่ออนุญาตสิทธิ์**
+1. แถบซ้ายกด `< >` **Editor** → ช่องเลือกฟังก์ชันด้านบน เลือก **`setup`** → กด ▶ **Run**
+2. จะมีหน้าต่างขออนุญาต → **Review permissions** → เลือกบัญชี Gmail ของคุณ
+3. ถ้าขึ้น "Google hasn't verified this app" → กด **Advanced** → **Go to Volume Trader - Orders (unsafe)** (เป็นสคริปต์ของเราเอง ปลอดภัย)
+4. กด **Allow** — สิทธิ์ที่ขอ: ดู/แก้ Google Sheets, จัดการไฟล์ใน Drive (เก็บสลิป), ส่งอีเมลในนามคุณ (อีเมลยืนยันถึงลูกค้า)
+5. ดู **Execution log** ด้านล่าง ต้องขึ้น `✅ setup สำเร็จ` และบอกว่า "แท็บแรก (ของ /member): ..." เป็นแท็บเดิม
+6. เปิด Sheet เดิมดู จะมีแท็บ **Orders** โผล่ต่อท้ายสุด — ⚠️ **ห้ามลากแท็บ Orders ไปไว้เป็นแท็บแรก** (หน้า /member บันทึกลงแท็บแรกเสมอ)
+
+**ฉ. Deploy เป็น Web app**
+1. มุมขวาบนกด **Deploy** → **New deployment**
+2. กดรูปเฟือง ⚙️ ข้าง "Select type" → เลือก **Web app**
+3. ตั้งค่า: Execute as = **Me**, Who has access = **Anyone** → กด **Deploy**
+4. คัดลอก **Web app URL** (ลงท้ายด้วย `/exec`) → ใส่เป็น **`ORDERS_SCRIPT_URL`** ใน Vercel
+   (⚠️ เป็นคนละ URL กับ `GOOGLE_SCRIPT_URL` ของหน้า /member — อย่าเอาไปทับกัน)
+
+> ถ้าแก้โค้ด orders.gs ทีหลัง ต้อง Deploy → Manage deployments → ✏️ → Version: **New version** → Deploy ทุกครั้ง (URL เดิม)
+> ถ้าขึ้น error ตอน Run setup: "ยังไม่ได้ตั้ง Script property SHEET_ID/SECRET" = กลับไปข้อ ง., "You do not have permission" = ใช้ Gmail คนละบัญชีกับเจ้าของ Sheet
 
 ## ขั้นที่ 2.5 — สร้างบอท Telegram (แจ้งเตือนเมื่อมีคนจ่าย)
 1. เปิดแอป Telegram ค้นหา **@BotFather** (มีเครื่องหมายยืนยันสีฟ้า) → กด Start

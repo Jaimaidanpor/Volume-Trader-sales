@@ -5,7 +5,7 @@ import type { Order } from "./types";
 
 // ที่เก็บออเดอร์
 //
-// - "sheets" (ใช้จริง): Google Apps Script + Google Sheet ตัวใหม่ "ออเดอร์ Volume Trader"
+// - "sheets" (ใช้จริง): Apps Script แยก (standalone, apps-script/orders.gs) → แท็บ "Orders" ใน Sheet เดิม "สมาชิก Volume Trader"
 //   ต่อยอดจากระบบ /member ที่ใช้ Apps Script + Sheet + Drive อยู่แล้ว ไม่ต้องสมัครบริการใหม่
 //   Apps Script ใช้ LockService กันสลิปซ้ำ/อัปเดตชนกัน (ดู apps-script/orders.gs)
 // - "file" (ทดสอบในเครื่องเท่านั้น): ไฟล์ JSON ใน .data/ — Vercel เขียนไฟล์ถาวรไม่ได้
