@@ -1,6 +1,6 @@
 import "server-only";
 import type { PaymentConfig } from "./config";
-import type { AccessGrant, Order } from "./types";
+import { hasDiscount, type AccessGrant, type Order } from "./types";
 import { COURSE_FOLDER_PLACEHOLDER } from "./store";
 import { ACCESS_FALLBACK_NOTE, COURSE_FOLDER_BUTTON, courseAccessGrantedNote, VIDEO_ACCESS_NOTE } from "./messages";
 
@@ -23,7 +23,7 @@ export function buildCustomerEmail(order: Order, cfg: PaymentConfig) {
   <div style="font-family:Tahoma,sans-serif;max-width:560px;margin:auto;color:#14261C">
     <h2 style="color:#0A2418">ชำระเงินสำเร็จ 🎉</h2>
     <p>สวัสดีค่ะคุณ ${escapeHtml(order.name)} ขอบคุณที่สมัครคอร์ส <b>${escapeHtml(order.courseName)}</b></p>
-    <p>เลขออเดอร์: <b>${order.id}</b><br/>ยอดชำระ: <b>฿${baht(order.amount)}</b></p>
+    <p>เลขออเดอร์: <b>${order.id}</b><br/>ยอดชำระ: <b>฿${baht(order.amount)}</b>${discountHtml(order)}</p>
     ${access}
     ${video}
     <p style="font-size:13px;color:#4A5A50">ดูสถานะออเดอร์ได้ที่ ${payUrl}</p>
@@ -37,6 +37,20 @@ export function buildCustomerEmail(order: Order, cfg: PaymentConfig) {
   );
 
   return { subject: `ชำระเงินสำเร็จ — ${order.courseName} (${order.id})`, html, htmlGranted };
+}
+
+// ส่วนลดในอีเมลลูกค้า
+function discountHtml(order: Order) {
+  if (!hasDiscount(order)) return "";
+  const orig = Number(order.originalAmount);
+  return `<br/><span style="font-size:13px;color:#4A5A50">ใช้โค้ด <b>${escapeHtml(order.discountCode || "")}</b> ลด ฿${baht(orig - order.amount)} (จากราคา <s>฿${baht(orig)}</s>)</span>`;
+}
+
+// บรรทัดโค้ดส่วนลดใน Telegram
+export function discountLine(order: Order) {
+  if (!hasDiscount(order)) return null;
+  const orig = Number(order.originalAmount);
+  return `🏷️ โค้ด: ${order.discountCode} (ลด ฿${baht(orig - order.amount)}) จากราคา ฿${baht(orig)}`;
 }
 
 // บรรทัดสิทธิ์คอร์สใน Telegram — grant ไม่มี = Apps Script ยังเป็นเวอร์ชันเก่า (ไม่ได้แชร์อัตโนมัติ)
@@ -58,6 +72,7 @@ export function buildOwnerPaidText(order: Order, cfg: PaymentConfig, grant?: Acc
     `เลขออเดอร์: ${order.id}`,
     `ชื่อ Facebook: ${order.name}`,
     `ยอด: ฿${baht(order.amount)}`,
+    ...(discountLine(order) ? [discountLine(order) as string] : []),
     `เวลา: ${thTime(order.paidAt)}`,
     `เบอร์โทร: ${order.contact}`,
     `อีเมล: ${order.email}`,

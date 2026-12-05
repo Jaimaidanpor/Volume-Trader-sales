@@ -56,7 +56,7 @@ export default function PayClient({
             <p className="mt-4 text-center text-xs text-vt-muted">หรือโอนเข้าเลขบัญชีด้านล่าง</p>
           </div>
         )}
-        <BankCard bank={bank} amount={order.amount} />
+        <BankCard bank={bank} amount={order.amount} originalAmount={order.originalAmount} discountCode={order.discountCode} />
       </section>
 
       <section className="vt-card p-5 sm:p-8">
@@ -296,7 +296,7 @@ function HowTo({ promptpayEnabled }: { promptpayEnabled: boolean }) {
 }
 
 // การ์ดบัญชีรับโอน — ธีม Private Bank + แถบสีม่วงของ SCB เล็ก ๆ (ไม่ใช้รูปโลโก้)
-function BankCard({ bank, amount }: { bank: BankInfo; amount: number }) {
+function BankCard({ bank, amount, originalAmount, discountCode }: { bank: BankInfo; amount: number; originalAmount?: number; discountCode?: string }) {
   const [copied, setCopied] = useState(false);
   async function copyAccount() {
     try {
@@ -341,6 +341,12 @@ function BankCard({ bank, amount }: { bank: BankInfo; amount: number }) {
         <div className="rounded-xl border border-[#D9B565]/40 bg-[#061A10]/50 px-3.5 py-3">
           <p className="text-[11px] text-[#B9C6BD]">ยอดที่ต้องโอน</p>
           <p className="font-head whitespace-nowrap text-3xl font-bold leading-tight text-vt-gold sm:text-4xl" data-testid="amount">฿&nbsp;{baht(amount, true)}</p>
+          {originalAmount && originalAmount > amount && (
+            <p className="mt-0.5 text-xs text-[#B9C6BD]" data-testid="amount-original">
+              <s className="whitespace-nowrap">฿&nbsp;{baht(originalAmount, true)}</s>{" "}
+              <span className="whitespace-nowrap">ใช้โค้ด {discountCode} ลด ฿&nbsp;{baht(originalAmount - amount)}</span>
+            </p>
+          )}
           <p className="mt-1.5 text-xs text-[#F3E7C6]">
             ⚠️ โอนยอดนี้ตรงตัว <span className="whitespace-nowrap">(ไม่ปัดเศษ ไม่แบ่งโอน)</span> <span className="whitespace-nowrap">ระบบถึงยืนยันให้อัตโนมัติ</span>
           </p>

@@ -2,6 +2,7 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import type { AccessGrant, Order } from "./types";
+import { evaluateCodeRow, normalizeCode, type CodeCheck, type CodeRow } from "../discount";
 
 // ที่เก็บออเดอร์
 //
@@ -34,8 +35,10 @@ export interface OrderStore {
   update(id: string, patch: Partial<Pick<Order, "qrExpiresAt" | "attempts">>): Promise<Order | null>;
   // +1 จำนวนครั้งที่ส่งสลิปไม่ผ่าน แบบ atomic (Apps Script ทำภายใต้ LockService)
   incrementAttempts(id: string): Promise<Order | null>;
-  // ต้องทำแบบ atomic: เช็ค transRef ซ้ำ + ออเดอร์ยัง pending แล้วค่อยเปลี่ยนเป็น paid
+  // ต้องทำแบบ atomic: เช็ค transRef ซ้ำ + ออเดอร์ยัง pending แล้วค่อยเปลี่ยนเป็น paid (+ นับ used ของโค้ดส่วนลด)
   markPaid(input: MarkPaidInput): Promise<MarkPaidResult>;
+  // ตรวจโค้ดส่วนลดจากแท็บ Codes — throw ถ้าที่เก็บไม่รองรับ (Apps Script เวอร์ชันเก่า)
+  validateCode(code: string): Promise<CodeCheck>;
 }
 
 // ---------------- file store (dev/test) ----------------
@@ -96,6 +99,36 @@ class FileStore implements OrderStore {
       return db.orders[id];
     });
   }
+  // จำลองแท็บ Codes: codes.json (ข้างไฟล์ออเดอร์) = รายการแถวโค้ด; ไม่มีไฟล์ = จำลอง Apps Script เวอร์ชันเก่า (ไม่มี validateCode)
+  private codesFile() {
+    return path.join(path.dirname(this.file), "codes.json");
+  }
+  private async readCodes(): Promise<CodeRow[] | null> {
+    try {
+      return JSON.parse(await fs.readFile(this.codesFile(), "utf8")) as CodeRow[];
+    } catch {
+      return null;
+    }
+  }
+  async validateCode(code: string): Promise<CodeCheck> {
+    const rows = await this.readCodes();
+    if (!rows) throw new Error("Apps Script error: unknown action");
+    const c = normalizeCode(code);
+    const row = rows.find((r) => normalizeCode(r.code) === c);
+    return row ? evaluateCodeRow(row) : { ok: false, reason: "invalid" };
+  }
+  // นับ used ตอนจ่ายสำเร็จ (อยู่ใน locked เหมือน LockService) — เกิน maxUses ก็ยังยอมรับ (ราคาล็อกแล้ว) แค่ log
+  private async bumpCodeUsed(code: string, orderId: string) {
+    const rows = await this.readCodes();
+    const row = rows?.find((r) => normalizeCode(r.code) === normalizeCode(code));
+    if (!rows || !row) return;
+    row.used = Number(row.used || 0) + 1;
+    if (row.maxUses !== undefined && row.maxUses !== "" && Number(row.used) > Number(row.maxUses)) {
+      console.warn(`discount code ${code} used ${row.used} > maxUses ${row.maxUses} (order ${orderId} — ราคาล็อกไว้แล้ว ยอมรับ)`);
+    }
+    await fs.writeFile(this.codesFile(), JSON.stringify(rows, null, 2));
+  }
+
   // จำลองการแชร์โฟลเดอร์ของ Apps Script: course-folder.json (ข้างไฟล์ออเดอร์) = Script property COURSE_FOLDER_ID
   // ไม่มีไฟล์ → skipped; อีเมลโดเมน not-google.test → failed (เหมือนอีเมลที่ไม่ใช่บัญชี Google)
   private async mockGrant(email: string): Promise<AccessGrant> {
@@ -117,6 +150,7 @@ class FileStore implements OrderStore {
       if (o.status === "paid") return { ok: false, reason: "already_paid", order: o };
       if (db.transRefs[input.transRef]) return { ok: false, reason: "duplicate_slip", order: o };
       db.transRefs[input.transRef] = o.id;
+      if (o.discountCode) await this.bumpCodeUsed(o.discountCode, o.id);
       const grant = await this.mockGrant(o.email);
       db.orders[o.id] = {
         ...o,
@@ -188,6 +222,10 @@ class SheetsStore implements OrderStore {
   }
   async markPaid(input: MarkPaidInput) {
     return this.call<MarkPaidResult>("markPaid", { ...input });
+  }
+  async validateCode(code: string) {
+    // Apps Script เก่าตอบ {error:"unknown action"} → call() throw → API แจ้ง "ใช้ไม่ได้ชั่วคราว"
+    return this.call<CodeCheck>("validateCode", { code });
   }
 }
 

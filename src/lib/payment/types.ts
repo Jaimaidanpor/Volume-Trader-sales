@@ -5,7 +5,7 @@ export type Order = {
   createdAt: string; // ISO
   courseId: string;
   courseName: string;
-  amount: number; // บาท
+  amount: number; // บาท — ยอดสุทธิที่ต้องโอน (หักส่วนลดแล้ว) ล็อกตอนสร้างออเดอร์
   name: string;
   email: string;
   contact: string; // เบอร์โทรไทยที่ normalize แล้ว (เช่น 0812345678) — ชื่อ field/คอลัมน์ Sheet คงเดิม
@@ -19,6 +19,9 @@ export type Order = {
   // ผลแชร์โฟลเดอร์คอร์ส (Google Drive) ให้อีเมลลูกค้า — Apps Script เขียนลงคอลัมน์ท้าย Sheet (แถวเก่าว่างได้)
   accessStatus?: string; // "granted" | "failed: <เหตุผล>" | "skipped"
   accessFolderUrl?: string;
+  // โค้ดส่วนลด (คอลัมน์ท้าย Sheet) — ไม่มี = ราคาปกติ
+  discountCode?: string;
+  originalAmount?: number; // ราคาก่อนหักส่วนลด
 };
 
 // ผลการเปิดสิทธิ์ดูโฟลเดอร์คอร์สอัตโนมัติ (คืนจาก markPaid ของ Apps Script)
@@ -50,6 +53,9 @@ export type PublicOrder = {
   paidAt?: string;
   // ปุ่ม "เปิดโฟลเดอร์คอร์สเรียน" — มีเฉพาะเมื่อแชร์สำเร็จ (ลิงก์โฟลเดอร์เปิดได้เฉพาะอีเมลที่ได้รับสิทธิ์)
   courseFolderUrl?: string;
+  // มีเฉพาะออเดอร์ที่ใช้โค้ดส่วนลด — /pay แสดงราคาเดิมขีดฆ่า
+  discountCode?: string;
+  originalAmount?: number;
 };
 
 export function maskEmail(email: string): string {
@@ -71,5 +77,10 @@ export function toPublicOrder(o: Order): PublicOrder {
     qrExpiresAt: o.qrExpiresAt,
     paidAt: o.paidAt,
     courseFolderUrl: o.status === "paid" && o.accessStatus === "granted" ? o.accessFolderUrl || undefined : undefined,
+    ...(hasDiscount(o) ? { discountCode: o.discountCode, originalAmount: Number(o.originalAmount) } : {}),
   };
+}
+
+export function hasDiscount(o: Pick<Order, "discountCode" | "originalAmount" | "amount">): boolean {
+  return !!o.discountCode && Number(o.originalAmount) > o.amount;
 }

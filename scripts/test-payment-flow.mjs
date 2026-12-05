@@ -22,8 +22,8 @@ function record(name, pass, detail = "") {
   console.log(`${pass ? "✅" : "❌"} ${name} ${detail}`);
 }
 
-const j = async (method, url, body) => {
-  const r = await fetch(BASE + url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+const j = async (method, url, body, headers = {}) => {
+  const r = await fetch(BASE + url, { method, headers: { "Content-Type": "application/json", ...headers }, body: body ? JSON.stringify(body) : undefined });
   let json = null;
   try { json = await r.json(); } catch {}
   return { status: r.status, json };
@@ -271,6 +271,85 @@ async function main() {
     );
   }
   setCourseFolder(false);
+
+  // 10) โค้ดส่วนลด — codes.json ข้างไฟล์ออเดอร์ = แท็บ Codes (FileStore จำลอง validateCode/นับ used แบบ Apps Script)
+  const codesFile = path.join(path.dirname(OUTBOX), "codes.json");
+  const readCodes = () => JSON.parse(readFileSync(codesFile, "utf8"));
+  writeFileSync(codesFile, JSON.stringify([
+    { code: "PCT20", type: "percent", value: 20, expiresAt: "", maxUses: "", used: 0, active: true },
+    { code: "AMT1000", type: "amount", value: 1000, expiresAt: "", maxUses: "", used: 0, active: "TRUE" },
+    { code: "P10", type: "price", value: 10, expiresAt: "", maxUses: 1, used: 0, active: true, note: "ทดสอบ" },
+    { code: "OLDONE", type: "amount", value: 100, expiresAt: "2020-01-01", maxUses: "", used: 0, active: true },
+    { code: "FULLX", type: "percent", value: 10, expiresAt: "", maxUses: 1, used: 1, active: true },
+    { code: "OFFCODE", type: "percent", value: 50, expiresAt: "", maxUses: "", used: 0, active: false },
+  ]));
+  let ipN = 0;
+  const ip = () => ({ "X-Forwarded-For": `10.1.0.${++ipN}` }); // กันชนลิมิตต่อ IP ระหว่างเทสต์
+  const vc = (code, h = ip()) => j("POST", "/api/codes/validate", { code }, h);
+
+  const vPct = await vc("  pct20 ");
+  const vAmt = await vc("AMT1000");
+  const vPrice = await vc("p10");
+  record("โค้ด percent (ตัวพิมพ์เล็ก+ช่องว่าง) ลด 20% → ฿4,720", vPct.status === 200 && vPct.json.code === "PCT20" && vPct.json.original === EXPECT_PRICE && vPct.json.final === 4720 && vPct.json.discount === 1180, JSON.stringify(vPct.json));
+  record("โค้ด amount ลด ฿1,000 → ฿4,900 / โค้ด price → ฿10", vAmt.json?.final === 4900 && vPrice.json?.final === 10 && vPrice.json.discount === 5890, `${vAmt.json?.final} ${vPrice.json?.final}`);
+  const vOld = await vc("OLDONE"), vFull = await vc("FULLX"), vOff = await vc("OFFCODE"), vNope = await vc("NOPE123");
+  record(
+    "โค้ดหมดอายุ / เต็ม / ปิด → ข้อความไทย (ปิด = ข้อความเดียวกับโค้ดไม่มีจริง ไม่บอกว่ามีอยู่)",
+    vOld.status === 400 && vOld.json.message.includes("หมดอายุ") && vFull.status === 400 && vFull.json.message.includes("ครบจำนวน") &&
+      vOff.status === 400 && vOff.json.message === vNope.json.message && vOff.json.reason === "invalid",
+    `${vOld.json?.message} | ${vFull.json?.message} | ${vOff.json?.message}`
+  );
+
+  // server ไม่เชื่อยอดจาก client
+  const cheat = await j("POST", "/api/orders", { name: "ทดสอบ โค้ด", email: "code.test@gmail.com", contact: "0812345678", code: "pct20", amount: 1, final: 1, price: 1 }, ip());
+  const cheatOrder = await j("GET", `/api/orders/${cheat.json?.orderId}`);
+  record("สร้างออเดอร์ด้วยโค้ด: server คิดยอดเอง (ส่ง amount=1 มาก็ได้ ฿4,720) + เก็บโค้ด/ราคาเดิม", cheat.status === 200 && cheatOrder.json?.order?.amount === 4720 && cheatOrder.json.order.originalAmount === EXPECT_PRICE && cheatOrder.json.order.discountCode === "PCT20", JSON.stringify(cheatOrder.json?.order && { amount: cheatOrder.json.order.amount, originalAmount: cheatOrder.json.order.originalAmount }));
+  const payHtmlCode = await (await fetch(`${BASE}/pay/${cheat.json?.orderId}`)).text();
+  record("/pay ออเดอร์มีโค้ด: ยอดสุทธิ ฿4,720.00 + ราคาเดิมขีดฆ่า + 'ใช้โค้ด PCT20'", payHtmlCode.includes("4,720.00") && payHtmlCode.includes("amount-original") && payHtmlCode.includes("5,900.00") && payHtmlCode.includes("PCT20"));
+  const badCode = await j("POST", "/api/orders", { name: "ทดสอบ โค้ด", email: "code.test@gmail.com", contact: "0812345678", code: "FULLX" }, ip());
+  record("สร้างออเดอร์ด้วยโค้ดเต็ม → 400 errors.code (ไม่สร้างออเดอร์ราคาผิด)", badCode.status === 400 && badCode.json?.errors?.code?.includes("ครบจำนวน") && !badCode.json.orderId);
+
+  // used นับตอนจ่าย ไม่ใช่ตอนสร้างออเดอร์ + โค้ดเต็มระหว่างโอน ยังยอมรับออเดอร์ที่ล็อกราคาแล้ว
+  const oX = await j("POST", "/api/orders", { name: "ทดสอบ พีสิบ", email: "p10.x@gmail.com", contact: "0812345678", code: "P10" }, ip());
+  const oY = await j("POST", "/api/orders", { name: "ทดสอบ พีสิบ", email: "p10.y@gmail.com", contact: "0812345678", code: "P10" }, ip());
+  const usedAfterCreate = readCodes().find((c) => c.code === "P10").used;
+  record("สร้างออเดอร์ด้วยโค้ด maxUses=1 สองออเดอร์: used ยังเป็น 0 (ไม่นับตอนสร้าง)", oX.status === 200 && oY.status === 200 && usedAfterCreate === 0, `used=${usedAfterCreate}`);
+  await fetch(`${MOCK}/__reset`);
+  await scenario({ type: "ok", transRef: "TREF-CODE-X" });
+  const pX = await verify(oX.json.orderId);
+  const usedAfterPay = readCodes().find((c) => c.code === "P10").used;
+  const vAfter = await vc("P10");
+  const tgX = (await (await fetch(`${MOCK}/__telegram`)).json()).find((m) => (m.text || "").includes(oX.json.orderId));
+  const lastCall = (await (await fetch(`${MOCK}/__calls`)).json()).pop();
+  record("จ่ายด้วยโค้ด price: SlipOK ตรวจยอด ฿10 → paid, used=1 แล้วโค้ดเต็ม", pX.json?.ok === true && lastCall.amount === 10 && usedAfterPay === 1 && vAfter.json?.reason === "full", `amount=${lastCall.amount} used=${usedAfterPay} ${vAfter.json?.reason}`);
+  record("Telegram มี '🏷️ โค้ด: P10 (ลด ฿5,890) จากราคา ฿5,900'", !!tgX && tgX.text.includes("🏷️ โค้ด: P10 (ลด ฿5,890) จากราคา ฿5,900") && tgX.text.includes("ยอด: ฿10"), JSON.stringify(tgX?.text?.split("\n").find((l) => l.includes("🏷️"))));
+  await fetch(`${MOCK}/__reset`);
+  await scenario({ type: "ok", transRef: "TREF-CODE-Y" });
+  const pY = await verify(oY.json.orderId);
+  record("โค้ดเต็มระหว่างลูกค้ากำลังโอน: ออเดอร์ที่ล็อกราคาแล้วยังจ่ายสำเร็จ (used=2, log ไว้)", pY.json?.ok === true && readCodes().find((c) => c.code === "P10").used === 2);
+  const mailsNow = existsSync(OUTBOX) ? readFileSync(OUTBOX, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
+  const codeMail = mailsNow.find((m) => m.orderId === oX.json.orderId);
+  record("อีเมลลูกค้าแสดงส่วนลด (ใช้โค้ด P10 ลด ฿5,890 จากราคา ฿5,900)", !!codeMail && codeMail.sentHtml.includes("ใช้โค้ด <b>P10</b> ลด ฿5,890") && codeMail.sentHtml.includes("฿5,900"));
+
+  // กันเดาโค้ด: 10 ครั้ง / 10 นาที / IP
+  const sameIp = { "X-Forwarded-For": "10.9.9.9" };
+  const codes11 = [];
+  for (let i = 0; i < 11; i++) codes11.push((await vc(`GUESS${i}`, sameIp)).status);
+  const viaOrder = await j("POST", "/api/orders", { name: "ทดสอบ เดา", email: "guess@gmail.com", contact: "0812345678", code: "GUESSX" }, sameIp);
+  record("กันเดาโค้ด: IP เดิมครั้งที่ 11 → 429 (นับรวมการสร้างออเดอร์ด้วยโค้ด)", codes11.slice(0, 10).every((st) => st === 400) && codes11[10] === 429 && viaOrder.status === 429, codes11.join(","));
+
+  // Apps Script เวอร์ชันเก่า (ไม่มี validateCode) — ช่องโค้ดแจ้งใช้ไม่ได้ชั่วคราว แต่ซื้อราคาปกติได้
+  rmSync(codesFile, { force: true });
+  const vUnavail = await vc("PCT20");
+  const normal = await j("POST", "/api/orders", { name: "ทดสอบ ปกติ", email: "normal@gmail.com", contact: "0812345678" }, ip());
+  const normalOrder = await j("GET", `/api/orders/${normal.json?.orderId}`);
+  const withCode = await j("POST", "/api/orders", { name: "ทดสอบ ปกติ", email: "normal@gmail.com", contact: "0812345678", code: "PCT20" }, ip());
+  record(
+    "Apps Script เก่า: ตรวจโค้ด → 503 'ใช้ไม่ได้ชั่วคราว' แต่สร้างออเดอร์ราคาปกติได้ (ส่งโค้ดมา → ไม่สร้าง)",
+    vUnavail.status === 503 && vUnavail.json.message.includes("ใช้ไม่ได้ชั่วคราว") && normal.status === 200 && normalOrder.json?.order?.amount === EXPECT_PRICE &&
+      !normalOrder.json.order.discountCode && withCode.status === 503 && !withCode.json.orderId,
+    `${vUnavail.status} ${normal.status} ${withCode.status}`
+  );
 
   const outbox = OUTBOX;
   const mail = outbox && existsSync(outbox) ? readFileSync(outbox, "utf8").trim().split("\n").map((l) => JSON.parse(l)).find((m) => m.orderId === A) : null;

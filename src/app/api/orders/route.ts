@@ -3,6 +3,7 @@ import { getCourse } from "@/lib/course";
 import { missingPaymentEnv, paymentConfig } from "@/lib/payment/config";
 import { newOrderId } from "@/lib/payment/orderId";
 import { getStore } from "@/lib/payment/store";
+import { quoteCode } from "@/lib/payment/discount";
 import { normalizeThaiPhone, PHONE_ERROR } from "@/lib/phone";
 import type { Order } from "@/lib/payment/types";
 
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "ระบบชำระเงินออนไลน์ยังไม่เปิดใช้งาน" }, { status: 503 });
   }
 
-  let body: { name?: string; email?: string; contact?: string; website?: string };
+  let body: { name?: string; email?: string; contact?: string; website?: string; code?: string };
   try {
     body = await request.json();
   } catch {
@@ -35,6 +36,14 @@ export async function POST(request: Request) {
   if (!contact) errors.contact = PHONE_ERROR;
   if (Object.keys(errors).length) return NextResponse.json({ error: "invalid", errors }, { status: 400 });
 
+  // โค้ดส่วนลด: ตรวจซ้ำและคิดยอดเองเสมอ (ไม่รับยอดจากเบราว์เซอร์) — ยอดสุทธิล็อกในออเดอร์
+  let discount: { code: string; original: number; final: number } | null = null;
+  if (String(body.code ?? "").trim()) {
+    const q = await quoteCode(String(body.code), request);
+    if (!q.ok) return NextResponse.json({ error: q.message, errors: { code: q.message } }, { status: q.status === 503 ? 503 : q.status });
+    if (q.discount > 0) discount = { code: q.code, original: q.original, final: q.final };
+  }
+
   const course = getCourse();
   const cfg = paymentConfig();
   const now = new Date();
@@ -43,7 +52,8 @@ export async function POST(request: Request) {
     createdAt: now.toISOString(),
     courseId: course.id,
     courseName: course.name,
-    amount: course.price,
+    amount: discount ? discount.final : course.price,
+    ...(discount ? { discountCode: discount.code, originalAmount: discount.original } : {}),
     name,
     email,
     contact,
