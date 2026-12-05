@@ -8,7 +8,7 @@ export type Order = {
   amount: number; // บาท
   name: string;
   email: string;
-  contact: string; // เบอร์โทร / LINE ID
+  contact: string; // เบอร์โทรไทยที่ normalize แล้ว (เช่น 0812345678) — ชื่อ field/คอลัมน์ Sheet คงเดิม
   status: OrderStatus;
   qrExpiresAt: string; // ISO — อายุ QR บนหน้าจอ (ขอใหม่ได้)
   attempts: number; // จำนวนครั้งที่ตรวจสลิปไม่ผ่าน

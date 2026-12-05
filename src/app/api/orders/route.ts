@@ -3,6 +3,7 @@ import { getCourse } from "@/lib/course";
 import { missingPaymentEnv, paymentConfig } from "@/lib/payment/config";
 import { newOrderId } from "@/lib/payment/orderId";
 import { getStore } from "@/lib/payment/store";
+import { normalizeThaiPhone, PHONE_ERROR } from "@/lib/phone";
 import type { Order } from "@/lib/payment/types";
 
 export const runtime = "nodejs";
@@ -25,12 +26,13 @@ export async function POST(request: Request) {
 
   const name = (body.name ?? "").trim().slice(0, 100);
   const email = (body.email ?? "").trim().toLowerCase().slice(0, 120);
-  const contact = (body.contact ?? "").trim().slice(0, 60);
+  // เบอร์โทรไทยเท่านั้น — เก็บค่าที่ normalize แล้ว (เช่น 0812345678) ใน field contact เดิม
+  const contact = normalizeThaiPhone(String(body.contact ?? "").slice(0, 30)) ?? "";
 
   const errors: Record<string, string> = {};
   if (name.length < 2) errors.name = "กรุณากรอกชื่อ Facebook";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = "รูปแบบอีเมลไม่ถูกต้อง";
-  if (contact.length < 3) errors.contact = "กรุณากรอกเบอร์โทรหรือ LINE ID";
+  if (!contact) errors.contact = PHONE_ERROR;
   if (Object.keys(errors).length) return NextResponse.json({ error: "invalid", errors }, { status: 400 });
 
   const course = getCourse();

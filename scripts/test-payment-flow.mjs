@@ -75,7 +75,8 @@ export function checkPromptPayPayload(payload, amount, promptpayId) {
 }
 
 async function newOrder(name = "สมชาย ใจดี") {
-  const r = await j("POST", "/api/orders", { name, email: "somchai.test@gmail.com", contact: "0899999999" });
+  // +66 → ต้องถูกเก็บเป็น 0899999999 (ตรวจจากข้อความ Telegram)
+  const r = await j("POST", "/api/orders", { name, email: "somchai.test@gmail.com", contact: "+66 89-999-9999" });
   return r.json?.orderId;
 }
 async function verify(id) {
@@ -86,8 +87,12 @@ async function main() {
   await fetch(`${MOCK}/__reset`);
 
   // 1) validation
-  const bad = await j("POST", "/api/orders", { name: "a", email: "bad", contact: "" });
-  record("สร้างออเดอร์: ข้อมูลผิด → 400 + ข้อความไทย (กรุณากรอกชื่อ Facebook)", bad.status === 400 && !!bad.json?.errors?.email && bad.json?.errors?.name === "กรุณากรอกชื่อ Facebook", JSON.stringify(bad.json?.errors));
+  const bad = await j("POST", "/api/orders", { name: "a", email: "bad", contact: "@lineid" });
+  record("สร้างออเดอร์: ข้อมูลผิด → 400 + ข้อความไทย (กรุณากรอกชื่อ Facebook)", bad.status === 400 && !!bad.json?.errors?.email && bad.json?.errors?.name === "กรุณากรอกชื่อ Facebook" && bad.json?.errors?.contact === "กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง", JSON.stringify(bad.json?.errors));
+
+  const shortPhone = await j("POST", "/api/orders", { name: "สมชาย ใจดี", email: "somchai.test@gmail.com", contact: "08123" });
+  const landline = await j("POST", "/api/orders", { name: "สมชาย ใจดี", email: "somchai.test@gmail.com", contact: "02-123-4567" });
+  record("เบอร์โทร: หลักไม่ครบ → 400 / เบอร์บ้าน 9 หลัก → สร้างได้", shortPhone.status === 400 && shortPhone.json?.errors?.contact === "กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง" && landline.status === 200 && !!landline.json?.orderId, `${shortPhone.status} ${landline.status}`);
 
   // 2) create
   const A = await newOrder();
@@ -166,9 +171,9 @@ async function main() {
   const tgMsgs = await (await fetch(`${MOCK}/__telegram`)).json();
   const tgA = tgMsgs.find((m) => (m.text || "").includes(A));
   record(
-    "แจ้งเตือน Telegram (ภาษาไทย): เลขออเดอร์ + ชื่อ Facebook + ยอด + เวลา + ช่องทางติดต่อ ไปที่ chat ที่ตั้งไว้",
+    "แจ้งเตือน Telegram (ภาษาไทย): เลขออเดอร์ + ชื่อ Facebook + ยอด + เวลา + เบอร์โทร (+66 แปลงเป็น 0 แล้ว) ไปที่ chat ที่ตั้งไว้",
     !!tgA && tgA.chat_id === "123456789" && tgA.token === "TEST-BOT-TOKEN" && tgA.text.includes("ชำระเงินสำเร็จ") && tgA.text.includes("ชื่อ Facebook: สมชาย ใจดี") &&
-      tgA.text.includes("฿5,900") && tgA.text.includes("เวลา:") && tgA.text.includes("0899999999"),
+      tgA.text.includes("฿5,900") && tgA.text.includes("เวลา:") && tgA.text.includes("เบอร์โทร: 0899999999"),
     JSON.stringify(tgA?.text)
   );
   record("แจ้งเตือนเจ้าของ: ส่ง Telegram ครั้งเดียวต่อออเดอร์ที่จ่าย", tgMsgs.filter((m) => (m.text || "").includes(A)).length === 1);

@@ -6,6 +6,7 @@ import { PNG } from "pngjs";
 import { promptpayQrDataUrl } from "../src/lib/payment/qr.ts";
 import { maskedDigitsMatch, nameMatches, receiverMatches } from "../src/lib/payment/receiver.ts";
 import { PRICE_VALUE, FULL_PRICE_VALUE } from "../src/lib/pricing.ts";
+import { normalizeThaiPhone } from "../src/lib/phone.ts";
 
 function parseTLV(s: string) {
   const out: Record<string, string> = {};
@@ -101,4 +102,22 @@ test("SCB receiverMatches: ไม่ผ่านเมื่อบัญชี/�
   assert.equal(receiverMatches(ok, SCB, "004").ok, false); // ธนาคารอื่น
   assert.equal(receiverMatches({}, SCB, "014").ok, false); // ไม่มีข้อมูลยืนยัน
   assert.equal(receiverMatches(undefined, SCB, "014").ok, false);
+});
+
+test("เบอร์โทรไทย: รับมือถือ 10 หลัก / เบอร์บ้าน 9 หลัก / +66 → normalize", () => {
+  assert.equal(normalizeThaiPhone("0812345678"), "0812345678");
+  assert.equal(normalizeThaiPhone("081-234-5678"), "0812345678");
+  assert.equal(normalizeThaiPhone(" 09 1234 5678 "), "0912345678");
+  assert.equal(normalizeThaiPhone("0612345678"), "0612345678");
+  assert.equal(normalizeThaiPhone("+66812345678"), "0812345678");
+  assert.equal(normalizeThaiPhone("+66 81 234 5678"), "0812345678");
+  assert.equal(normalizeThaiPhone("66812345678"), "0812345678");
+  assert.equal(normalizeThaiPhone("021234567"), "021234567");
+  assert.equal(normalizeThaiPhone("+6621234567"), "021234567");
+});
+
+test("เบอร์โทรไทย: ไม่รับ LINE ID / หลักไม่ครบ / ขึ้นต้นผิด", () => {
+  for (const bad of ["", "@lineid", "somchai", "081234567", "08123456789", "0712345678", "1812345678", "0112345678", "+1 555 123 4567", "08x2345678"]) {
+    assert.equal(normalizeThaiPhone(bad), null, bad);
+  }
 });
