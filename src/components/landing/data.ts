@@ -2,14 +2,16 @@
 // (ใส่ \u00A0 = NBSP ระหว่างสัญลักษณ์เงินกับตัวเลข และ \u2060 = word joiner กันตัดคำกลางคำ)
 
 export { LINE_URL, LINE_ID } from "@/lib/openLine";
+import { PRICE_VALUE, FULL_PRICE_VALUE, TOTAL_VALUE_VALUE, formatBaht } from "@/lib/pricing";
 
 export const YOUTUBE_URL = "https://www.youtube.com/@volumetraderwhale";
 export const FACEBOOK_URL = "https://www.facebook.com/VolumeTalks";
 
-export const PRICE = "฿ 5,900";
-export const FULL_PRICE = "฿ 14,900";
-export const TOTAL_VALUE = "฿ 24,900";
-export const PRICE_VALUE = 5900;
+// ราคามาจาก src/lib/pricing.ts ที่เดียว (ใช้ร่วมกับ /member และระบบชำระเงิน)
+export const PRICE = formatBaht(PRICE_VALUE);
+export const FULL_PRICE = formatBaht(FULL_PRICE_VALUE);
+export const TOTAL_VALUE = formatBaht(TOTAL_VALUE_VALUE);
+export { PRICE_VALUE };
 export const DISCOUNT_BADGE = "ลด 60%";
 
 export const SEATS_LEFT = 3;

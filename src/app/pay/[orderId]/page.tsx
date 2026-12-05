@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { paymentConfig } from "@/lib/payment/config";
+import { ORDER_ID_RE } from "@/lib/payment/orderId";
+import { getStore } from "@/lib/payment/store";
+import { toPublicOrder } from "@/lib/payment/types";
+import { PaymentShell } from "@/components/payment/PaymentShell";
+import PayClient from "./PayClient";
+
+export const metadata: Metadata = {
+  title: "ชำระเงินด้วย QR พร้อมเพย์ — Volume Trader",
+  robots: { index: false, follow: false },
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function PayPage({ params }: { params: Promise<{ orderId: string }> }) {
+  const { orderId } = await params;
+  if (!ORDER_ID_RE.test(orderId)) notFound();
+  const order = await getStore().get(orderId);
+  if (!order) notFound();
+
+  const cfg = paymentConfig();
+  const paid = order.status === "paid";
+
+  return (
+    <PaymentShell>
+      <PayClient initialOrder={toPublicOrder(order)} accessUrl={paid ? cfg.access.url : ""} accessLabel={cfg.access.label} />
+    </PaymentShell>
+  );
+}

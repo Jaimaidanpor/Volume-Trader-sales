@@ -6,7 +6,7 @@ import {
   PRICE, FULL_PRICE, TOTAL_VALUE, DISCOUNT_BADGE, SEATS_LEFT, TOTAL_SEATS, YOUTUBE_URL, FACEBOOK_URL,
   urgency, hero, pain, solution, courses, valueStack, testimonials, offer, faq, finalCta, footer, navCta,
 } from "./data";
-import { LineLink, MemberLink, OfferMemberLink, HeroScrollButton, Viewers, YouTubeIcon } from "./shared";
+import { LineLink, EnrollLink, OfferEnrollLink, HeroScrollButton, Viewers, YouTubeIcon } from "./shared";
 import { FootprintChart } from "./FootprintChart";
 
 const C = {
@@ -81,9 +81,9 @@ export default function LandingPage() {
               <a key={n.href} href={n.href} className="transition-colors hover:text-[#D9B565]">{n.label}</a>
             ))}
           </nav>
-          <MemberLink className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#D9B565]/60 px-5 py-2 text-sm font-medium text-[#F3E7C6] hover:bg-[#D9B565] hover:text-[#0A2418] transition-colors">
+          <EnrollLink className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#D9B565]/60 px-5 py-2 text-sm font-medium text-[#F3E7C6] hover:bg-[#D9B565] hover:text-[#0A2418] transition-colors">
             {navCta}
-          </MemberLink>
+          </EnrollLink>
         </div>
       </header>
 
@@ -187,7 +187,7 @@ export default function LandingPage() {
               {pain.pivotPre} <strong className="text-white">{pain.pivotVolume}</strong> {pain.pivotMid}{" "}
               <strong className="text-[#D9B565]">{pain.pivotEnd}</strong>
             </p>
-            <MemberLink className={`${goldBtn} mt-8`}>{navCta}</MemberLink>
+            <EnrollLink className={`${goldBtn} mt-8`}>{navCta}</EnrollLink>
           </div>
         </div>
       </section>
@@ -228,7 +228,7 @@ export default function LandingPage() {
             ))}
           </div>
           <div className="mt-10 text-center">
-            <MemberLink className={greenBtn}>{navCta}</MemberLink>
+            <EnrollLink className={greenBtn}>{navCta}</EnrollLink>
           </div>
         </div>
       </section>
@@ -280,7 +280,7 @@ export default function LandingPage() {
                 <p className="text-sm text-[#B9C6BD] line-through">รวมมูลค่า {TOTAL_VALUE}</p>
                 <p className="mt-2 text-sm">{courses.todayOnly}</p>
                 <p className="mt-1 text-6xl font-semibold text-[#D9B565]" style={{ fontFamily: "var(--vt-font-head)" }}>{PRICE}</p>
-                <MemberLink className={`${goldBtn} mt-6 w-full`}>{courses.cta}</MemberLink>
+                <EnrollLink className={`${goldBtn} mt-6 w-full`}>{courses.cta}</EnrollLink>
                 <p className="mt-4 text-xs leading-relaxed text-[#B9C6BD]">{courses.terms}</p>
               </div>
             </div>
@@ -329,7 +329,7 @@ export default function LandingPage() {
             ))}
           </ul>
           <div className="mt-10 text-center">
-            <MemberLink className={greenBtn}>{testimonials.cta}</MemberLink>
+            <EnrollLink className={greenBtn}>{testimonials.cta}</EnrollLink>
             <p className="mt-2 text-xs" style={{ color: C.muted }}>{testimonials.ctaNote}</p>
           </div>
         </div>
@@ -380,7 +380,7 @@ export default function LandingPage() {
               <p className="text-sm text-[#B9C6BD]">{offer.todayOnly}</p>
               <p className="mt-1 text-6xl font-semibold text-[#D9B565] sm:text-7xl" style={{ fontFamily: "var(--vt-font-head)" }}>{PRICE}</p>
               <p className="mt-2 text-sm text-[#B9C6BD]">{offer.terms}</p>
-              <OfferMemberLink className={`${goldBtn} mt-6 w-full text-base sm:text-lg`}>{offer.cta}</OfferMemberLink>
+              <OfferEnrollLink className={`${goldBtn} mt-6 w-full text-base sm:text-lg`}>{offer.cta}</OfferEnrollLink>
               <p className="mt-4 text-xs leading-relaxed text-[#CFD8D1] sm:text-sm">{offer.payment.map((t, i) => <span key={t}>{i > 0 && "  •  "}<span className="nowrap">{t}</span></span>)}</p>
             </div>
           </div>
@@ -417,7 +417,7 @@ export default function LandingPage() {
             <p className="text-xl font-semibold">{faq.moreTitle}</p>
             <p className="mt-2 text-sm" style={{ color: C.muted }}>{faq.moreSub}</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <MemberLink className={greenBtn}>{faq.ctaApply}</MemberLink>
+              <EnrollLink className={greenBtn}>{faq.ctaApply}</EnrollLink>
               <LineLink className="inline-flex items-center justify-center gap-2 rounded-full border border-[#06C755] px-7 py-4 font-semibold text-[#047A35] hover:bg-[#06C755]/5">
                 <MessageCircle className="h-5 w-5" aria-hidden />{faq.ctaLine}
               </LineLink>
@@ -445,7 +445,7 @@ export default function LandingPage() {
             <p className="mt-1 font-semibold">{finalCta.highlight2}</p>
           </div>
           <div className="mt-8 flex flex-col items-center gap-4">
-            <MemberLink className={`${goldBtn} text-lg`}>{finalCta.cta} </MemberLink>
+            <EnrollLink className={`${goldBtn} text-lg`}>{finalCta.cta} </EnrollLink>
             <p className="text-sm" style={{ color: C.muted }}>
               <strong className="text-[#1F6B3F]">{PRICE}</strong> • {finalCta.priceTerms.join(" • ")}
             </p>
@@ -492,9 +492,9 @@ export default function LandingPage() {
             <p className="text-lg font-semibold text-[#D9B565]" style={{ fontFamily: "var(--vt-font-head)" }}>{PRICE}</p>
             <p className="text-[11px] text-[#B9C6BD] line-through">{FULL_PRICE}</p>
           </div>
-          <MemberLink className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#F0D893,#D9B565_45%,#B8923F)] px-5 py-3 text-[0.95rem] font-semibold text-[#0A2418]">
+          <EnrollLink className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#F0D893,#D9B565_45%,#B8923F)] px-5 py-3 text-[0.95rem] font-semibold text-[#0A2418]">
             สมัครเรียนเลย <ArrowRight className="h-4 w-4" aria-hidden />
-          </MemberLink>
+          </EnrollLink>
         </div>
       </div>
     </div>

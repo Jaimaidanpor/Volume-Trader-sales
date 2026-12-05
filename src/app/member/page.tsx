@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { LINE_URL } from "@/lib/openLine";
+import { PRICE_VALUE, FULL_PRICE_VALUE } from "@/lib/pricing";
 
 type FormState = {
   facebookName: string;
@@ -62,8 +63,8 @@ const BANK = {
 };
 
 const PRICE = {
-  full: 14900, // ราคาเต็ม
-  pay: 5900, // ยอดที่ต้องโอน (หลังส่วนลด)
+  full: FULL_PRICE_VALUE, // ราคาเต็ม (จาก src/lib/pricing.ts)
+  pay: PRICE_VALUE, // ยอดที่ต้องโอน (หลังส่วนลด)
 };
 const PRICE_SAVE = PRICE.full - PRICE.pay; // ส่วนที่ประหยัด
 const PRICE_OFF = Math.round((PRICE_SAVE / PRICE.full) * 100); // % ส่วนลด

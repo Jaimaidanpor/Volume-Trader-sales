@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- ตราสัญลักษณ์ "THAI QR PAYMENT" แบบเรียบง่าย (วาดเอง) วางกลาง QR
+       ถ้าต้องการใช้โลโก้ทางการ ให้แทนที่ไฟล์นี้ด้วยไฟล์โลโก้จากธนาคารแห่งประเทศไทย/สมาคมธนาคารไทย -->
+  <rect x="2" y="2" width="116" height="116" rx="18" fill="#fff"/>
+  <rect x="9" y="9" width="102" height="102" rx="14" fill="#113566"/>
+  <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round">
+    <path d="M28 44V30h14"/><path d="M78 30h14v14"/><path d="M92 76v14H78"/><path d="M42 90H28V76"/>
+  </g>
+  <text x="60" y="58" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" fill="#fff">THAI QR</text>
+  <text x="60" y="76" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="10" letter-spacing="0.5" fill="#7FD3F7">PAYMENT</text>
+</svg>

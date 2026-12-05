@@ -1,0 +1,74 @@
+// รันเทสต์ระบบชำระเงินทั้งชุดในเครื่อง — ไม่ใช้คีย์จริง ไม่ต่อ SlipOK/Google Sheet จริง
+//   npm run build && npm run test:payment
+// 1) unit: QR EMVCo (ยอด + CRC) และการเทียบบัญชีผู้รับ (node --test)
+// 2) integration: เปิด mock SlipOK + next start (ORDER_STORE=file ในโฟลเดอร์ชั่วคราว) แล้วยิง HTTP ทุกเคส
+import { spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const MOCK_PORT = 4019;
+const APP_PORT = 3459;
+const tmp = mkdtempSync(path.join(tmpdir(), "vt-pay-test-"));
+
+const env = {
+  ...process.env,
+  NODE_ENV: "production",
+  ORDER_STORE: "file",
+  ORDER_STORE_FILE: path.join(tmp, "orders.json"),
+  ORDERS_SCRIPT_URL: "",
+  PROMPTPAY_ID: "0812345678",
+  SLIPOK_API_KEY: "test-key",
+  SLIPOK_BRANCH_ID: "99999",
+  SLIPOK_API_URL: `http://localhost:${MOCK_PORT}/api/line/apikey`,
+  SLIPOK_LOG: "1",
+  RECEIVER_NAMES: "ทดสอบ ร,TEST R",
+  RECEIVER_ACCOUNT_NO: "1234567890",
+  OWNER_EMAIL: "owner@example.com",
+  PAID_ACCESS_URL: "https://discord.gg/example-invite",
+  PAID_ACCESS_LABEL: "เข้ากลุ่ม Discord ของคอร์ส",
+  NEXT_PUBLIC_SITE_URL: `http://localhost:${APP_PORT}`,
+  PAYMENT_TEST_AMOUNT: "",
+  TELEGRAM_BOT_TOKEN: "",
+  MOCK_SLIPOK_PORT: String(MOCK_PORT),
+};
+
+const procs = [];
+const stopAll = () => { for (const p of procs) try { p.kill("SIGTERM"); } catch {} rmSync(tmp, { recursive: true, force: true }); };
+process.on("exit", stopAll);
+
+async function waitFor(url, ms = 30000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    try { await fetch(url); return; } catch { await new Promise((r) => setTimeout(r, 300)); }
+  }
+  throw new Error(`timeout waiting for ${url}`);
+}
+
+let failed = 0;
+
+console.log("── unit tests ──");
+const unit = spawnSync(process.execPath, ["--conditions=react-server", "--no-warnings", "--test", "tests/*.test.ts"], { stdio: "inherit", env });
+if (unit.status !== 0) failed++;
+
+console.log("── integration tests (mock SlipOK + next start) ──");
+procs.push(spawn(process.execPath, ["scripts/mock-slipok.mjs"], { env, stdio: "ignore" }));
+procs.push(spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(APP_PORT)], { env, stdio: "ignore" }));
+await waitFor(`http://localhost:${MOCK_PORT}/__calls`);
+await waitFor(`http://localhost:${APP_PORT}/`);
+
+const flow = spawnSync(process.execPath, ["scripts/test-payment-flow.mjs"], {
+  stdio: "inherit",
+  env: {
+    ...env,
+    BASE_URL: `http://localhost:${APP_PORT}`,
+    MOCK_URL: `http://localhost:${MOCK_PORT}`,
+    OUTBOX_FILE: path.join(tmp, "outbox.jsonl"),
+    EXPECT_ACCESS_URL: "https://discord.gg/example-invite",
+  },
+});
+if (flow.status !== 0) failed++;
+
+stopAll();
+console.log(failed ? "❌ payment tests FAILED" : "✅ payment tests passed");
+process.exit(failed ? 1 : 0);

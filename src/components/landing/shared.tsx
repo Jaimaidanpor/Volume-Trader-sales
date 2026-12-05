@@ -1,17 +1,19 @@
 "use client";
 
 // ชิ้นส่วนที่ต้องทำงานฝั่ง client ของหน้าแรก — พฤติกรรมเหมือนหน้าแรกเดิมทุกอย่าง
-// - ปุ่มสมัครทุกปุ่ม (รวม sticky bar มือถือ) = MemberLink → /member (หน้าโอนเงิน + แนบสลิป) ในแท็บเดิม
+// - ปุ่มสมัครทุกปุ่ม (รวม sticky bar มือถือ) = EnrollLink → ENROLL_PATH ในแท็บเดิม
+//   (/member เป็นค่าเริ่มต้น, /checkout เมื่อ NEXT_PUBLIC_CHECKOUT_ENABLED=true — ดู src/lib/enroll.ts)
 // - ปุ่มติดต่อ/สอบถามทาง LINE (FAQ "ติดต่อผ่าน LINE", Final CTA "สอบถามผ่าน LINE", footer) = LineLink → LINE_URL
 //   (ลิงก์ https ธรรมดา ห้าม preventDefault / line://)
 // - ปุ่มหลักใน Hero = เลื่อนไป #offer + fbq("trackCustom","HeroCTAClick")
-// - ปุ่มสมัครใน Offer = OfferMemberLink + fbq("track","InitiateCheckout",{currency:"THB",value:5900})
+// - ปุ่มสมัครใน Offer = OfferEnrollLink + fbq("track","InitiateCheckout",{currency:"THB",value:5900})
 
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useViewers } from "@/context/ViewerContext";
 import { fbq } from "@/components/FacebookPixel";
 import { LINE_URL } from "@/lib/openLine";
+import { ENROLL_PATH } from "@/lib/enroll";
 import { PRICE_VALUE } from "./data";
 
 type CtaProps = { className?: string; children: ReactNode; style?: React.CSSProperties };
@@ -24,20 +26,18 @@ export function LineLink({ className, children, style }: CtaProps) {
   );
 }
 
-export const MEMBER_PATH = "/member";
-
-export function MemberLink({ className, children, style }: CtaProps) {
+export function EnrollLink({ className, children, style }: CtaProps) {
   return (
-    <Link href={MEMBER_PATH} className={className} style={style}>
+    <Link href={ENROLL_PATH} className={className} style={style}>
       {children}
     </Link>
   );
 }
 
-export function OfferMemberLink({ className, children, style }: CtaProps) {
+export function OfferEnrollLink({ className, children, style }: CtaProps) {
   return (
     <Link
-      href={MEMBER_PATH}
+      href={ENROLL_PATH}
       className={className}
       style={style}
       onClick={() => fbq("track", "InitiateCheckout", { currency: "THB", value: PRICE_VALUE })}
