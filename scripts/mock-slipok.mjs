@@ -15,6 +15,8 @@ const PORT = Number(process.env.MOCK_SLIPOK_PORT || 4010);
 const KEY = process.env.MOCK_SLIPOK_KEY || "test-key";
 const queue = [];
 const calls = [];
+// mock Telegram Bot API (ตั้ง TELEGRAM_API_URL=http://localhost:<port> ตอนเทสต์)
+const tg = { calls: [], fail: false };
 
 const receiver = {
   displayName: process.env.MOCK_RECEIVER_NAME || "นาย ทดสอบ ร",
@@ -70,10 +72,23 @@ http
         return send(res, 200, { queued: queue.length });
       }
       if (req.url === "/__calls") return send(res, 200, calls);
+      if (req.url === "/__telegram") return send(res, 200, tg.calls);
+      if (req.url === "/__telegram_mode" && req.method === "POST") {
+        tg.fail = !!JSON.parse(raw.toString() || "{}").fail;
+        return send(res, 200, { fail: tg.fail });
+      }
       if (req.url === "/__reset") {
         queue.length = 0;
         calls.length = 0;
         return send(res, 200, { ok: true });
+      }
+      const tgm = /^\/bot([^/]+)\/sendMessage$/.exec(req.url || "");
+      if (tgm && req.method === "POST") {
+        let body = {};
+        try { body = JSON.parse(raw.toString() || "{}"); } catch {}
+        tg.calls.push({ token: tgm[1], chat_id: body.chat_id, text: body.text, failed: tg.fail });
+        if (tg.fail) return send(res, 500, { ok: false, description: "mock telegram failure" });
+        return send(res, 200, { ok: true, result: { message_id: tg.calls.length } });
       }
       if (!req.url?.startsWith("/api/line/apikey/")) return send(res, 404, { message: "not found" });
       if (req.headers["x-authorization"] !== KEY) return send(res, 401, { code: 1002, message: "Authorization Header ไม่ถูกต้อง" });

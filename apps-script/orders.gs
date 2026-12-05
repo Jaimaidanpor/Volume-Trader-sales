@@ -140,9 +140,7 @@ function markPaid_(d) {
     if (n.customerEmailHtml && o.email) {
       MailApp.sendEmail({ to: o.email, subject: n.customerSubject || "ชำระเงินสำเร็จ", htmlBody: n.customerEmailHtml, name: "Volume Trader" });
     }
-    if (n.ownerEmail) {
-      MailApp.sendEmail({ to: n.ownerEmail, subject: n.ownerSubject || ("ออเดอร์ใหม่ " + o.id), body: (n.ownerText || "") + (o.slipUrl ? "\nสลิป: " + o.slipUrl : "") });
-    }
+    // แจ้งเจ้าของทาง Telegram จากฝั่งเว็บแล้ว — ไม่ส่งอีเมลแจ้งเจ้าของ
   } catch (err) { console.error("send mail failed", err); }
 
   return { ok: true, order: o };

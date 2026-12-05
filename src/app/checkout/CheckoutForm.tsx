@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { fbq } from "@/components/FacebookPixel";
 import { formatBaht } from "@/lib/pricing";
 
@@ -9,7 +10,7 @@ type Form = { name: string; email: string; contact: string };
 
 const fields: { name: keyof Form; label: string; placeholder: string; type: string; emoji: string; hint: string; autoComplete: string }[] = [
   { name: "name", label: "ชื่อ-นามสกุล", placeholder: "เช่น สมชาย ใจดี", type: "text", emoji: "👤", hint: "ใช้สำหรับออกสิทธิ์เข้าเรียน", autoComplete: "name" },
-  { name: "email", label: "อีเมล", placeholder: "yourname@gmail.com", type: "email", emoji: "📧", hint: "ใช้รับลิงก์เข้าเรียน + ลิงก์เชิญกลุ่ม Discord (แนะนำ Gmail)", autoComplete: "email" },
+  { name: "email", label: "อีเมล", placeholder: "yourname@gmail.com", type: "email", emoji: "📧", hint: "ใช้รับลิงก์กลุ่ม Discord + เปิดสิทธิ์ดูวิดีโอ (แนะนำ Gmail)", autoComplete: "email" },
   { name: "contact", label: "เบอร์โทร หรือ LINE ID", placeholder: "08X-XXX-XXXX หรือ @lineid", type: "text", emoji: "📱", hint: "เผื่อทีมงานต้องติดต่อกลับ", autoComplete: "tel" },
 ];
 
@@ -96,6 +97,12 @@ export default function CheckoutForm({ price }: { price: number }) {
       <button type="submit" disabled={status === "loading"} className="vt-btn-gold w-full px-8 text-base sm:text-lg">
         {status === "loading" ? "กำลังสร้างออเดอร์..." : `ไปหน้าชำระเงิน ${formatBaht(price)}\u00A0→`}
       </button>
+
+      <p className="text-center text-xs text-vt-muted">
+        <Link href="/member" className="font-semibold text-vt-green underline underline-offset-2">
+          สแกนไม่ได้? โอนผ่านบัญชีแล้วแนบสลิปแทน
+        </Link>
+      </p>
 
       <p className="text-center text-xs leading-relaxed text-vt-muted">🔒 ข้อมูลของคุณเก็บเป็นความลับ ใช้เพื่อการเข้าเรียนเท่านั้น</p>
     </form>

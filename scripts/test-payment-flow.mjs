@@ -140,6 +140,16 @@ async function main() {
   const ok = await verify(A);
   record("ตรวจสลิป: ผ่าน → paid + ส่งลิงก์เข้าเรียน", ok.json?.ok === true && ok.json.order.status === "paid" && ok.json.accessUrl.startsWith(EXPECT_ACCESS), `${ok.status} ${ok.json?.order?.status} ${ok.json?.accessUrl}`);
 
+  const tgMsgs = await (await fetch(`${MOCK}/__telegram`)).json();
+  const tgA = tgMsgs.find((m) => (m.text || "").includes(A));
+  record(
+    "แจ้งเตือน Telegram (ภาษาไทย): เลขออเดอร์ + ชื่อ + ยอด + เวลา + ช่องทางติดต่อ ไปที่ chat ที่ตั้งไว้",
+    !!tgA && tgA.chat_id === "123456789" && tgA.token === "TEST-BOT-TOKEN" && tgA.text.includes("ชำระเงินสำเร็จ") && tgA.text.includes("สมชาย ใจดี") &&
+      tgA.text.includes("฿5,900") && tgA.text.includes("เวลา:") && tgA.text.includes("0899999999"),
+    JSON.stringify(tgA?.text)
+  );
+  record("แจ้งเตือนเจ้าของ: ส่ง Telegram ครั้งเดียวต่อออเดอร์ที่จ่าย", tgMsgs.filter((m) => (m.text || "").includes(A)).length === 1);
+
   const calls = await (await fetch(`${MOCK}/__calls`)).json();
   const last = calls[calls.length - 1];
   record("SlipOK ถูกเรียกด้วย amount=5900 + ไฟล์ + log=true + branch", last.amount === EXPECT_PRICE && last.hasFile && last.log === "true" && last.branch === "99999", JSON.stringify(last));
@@ -159,6 +169,19 @@ async function main() {
   const dup2 = await verify(B);
   record("สลิปซ้ำ (SlipOK 1012)", dup2.json?.code === "duplicate_slip");
 
+  // 6.5) Telegram ล่ม → ลูกค้ายังต้องได้ "ชำระสำเร็จ"
+  await fetch(`${MOCK}/__telegram_mode`, { method: "POST", body: JSON.stringify({ fail: true }) });
+  const D = await newOrder("เทเลแกรม ล่ม");
+  await scenario({ type: "ok", transRef: "TREF-TG-DOWN" });
+  const okD = await verify(D);
+  const tgAfter = await (await fetch(`${MOCK}/__telegram`)).json();
+  await fetch(`${MOCK}/__telegram_mode`, { method: "POST", body: JSON.stringify({ fail: false }) });
+  record(
+    "Telegram ส่งไม่ได้ (HTTP 500) → การยืนยันการจ่ายของลูกค้ายังสำเร็จ (paid)",
+    okD.status === 200 && okD.json?.ok === true && okD.json.order.status === "paid" && tgAfter.some((m) => m.failed && (m.text || "").includes(D)),
+    `${okD.status} ${okD.json?.order?.status}`
+  );
+
   // 7) attempts limit
   const C = await newOrder("ลอง ครบจำนวน");
   let lastR;
@@ -176,7 +199,12 @@ async function main() {
 
   const outbox = OUTBOX;
   const mail = outbox && existsSync(outbox) ? readFileSync(outbox, "utf8").trim().split("\n").map((l) => JSON.parse(l)).find((m) => m.orderId === A) : null;
-  record("แจ้งเตือน: อีเมลลูกค้า (มีลิงก์เข้าเรียน) + อีเมลแจ้งคุณ Big ถูกเตรียมส่ง", !!mail && mail.customerEmailHtml.includes(EXPECT_ACCESS) && mail.ownerSubject.includes(A) && mail.ownerEmail === "owner@example.com", mail?.ownerSubject);
+  record(
+    "อีเมลลูกค้า: มีปุ่ม/ลิงก์เชิญ Discord + แจ้งเปิดสิทธิ์วิดีโอทาง Gmail; ไม่มีอีเมลแจ้งเจ้าของ",
+    !!mail && mail.customerEmailHtml.includes(EXPECT_ACCESS) && mail.customerEmailHtml.includes("เข้ากลุ่ม Discord ของคอร์ส") &&
+      mail.customerEmailHtml.includes("เปิดสิทธิ์ดูวิดีโอ") && !("ownerEmail" in mail) && !("ownerText" in mail),
+    mail?.customerSubject
+  );
 
   console.log(JSON.stringify({ A, B, C, failed, results }, null, 2));
   process.exit(failed ? 1 : 0);

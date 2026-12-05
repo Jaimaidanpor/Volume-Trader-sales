@@ -1,4 +1,5 @@
 import "server-only";
+import { DEFAULT_ACCESS_LABEL } from "./messages";
 
 // อ่านค่าตั้งค่าระบบชำระเงินจาก env (ฝั่ง server เท่านั้น)
 // ห้าม hardcode เลขพร้อมเพย์ / คีย์ / ชื่อบัญชี ไว้ในโค้ด
@@ -32,12 +33,14 @@ export function paymentConfig() {
     siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, ""),
     access: {
       url: process.env.PAID_ACCESS_URL ?? "",
-      label: process.env.PAID_ACCESS_LABEL || "เข้ากลุ่ม Discord ของคอร์ส",
+      label: process.env.PAID_ACCESS_LABEL || DEFAULT_ACCESS_LABEL,
     },
-    ownerEmail: process.env.OWNER_EMAIL ?? "",
+    // แจ้งเตือนคุณ Big เมื่อมีคนจ่ายสำเร็จ — Telegram อย่างเดียว (ไม่มีอีเมลแจ้งเจ้าของ)
     telegram: {
       token: process.env.TELEGRAM_BOT_TOKEN ?? "",
       chatId: process.env.TELEGRAM_CHAT_ID ?? "",
+      // เปลี่ยนได้เฉพาะตอนเทสต์ (mock) — ปกติ https://api.telegram.org
+      apiUrl: (process.env.TELEGRAM_API_URL || "https://api.telegram.org").replace(/\/+$/, ""),
     },
   };
 }
@@ -53,5 +56,8 @@ export function missingPaymentEnv(): string[] {
   if (!c.slipok.branchId) missing.push("SLIPOK_BRANCH_ID");
   if (c.receiver.names.length === 0 && c.receiver.accounts.length === 0)
     missing.push("RECEIVER_NAMES หรือ RECEIVER_ACCOUNT_NO");
+  // บังคับมี Telegram — ไม่งั้นคุณ Big จะไม่รู้ว่ามีคนจ่ายแล้ว (ช่องทางแจ้งเตือนเดียว)
+  if (!c.telegram.token) missing.push("TELEGRAM_BOT_TOKEN");
+  if (!c.telegram.chatId) missing.push("TELEGRAM_CHAT_ID");
   return missing;
 }

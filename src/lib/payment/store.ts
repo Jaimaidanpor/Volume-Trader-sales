@@ -16,7 +16,7 @@ export type MarkPaidInput = {
   paidAt: string;
   slipSender: string;
   slip?: string; // data URL — Apps Script เก็บลง Drive
-  notify?: { ownerEmail?: string; customerEmailHtml?: string; customerSubject?: string; ownerSubject?: string; ownerText?: string };
+  notify?: { customerEmailHtml?: string; customerSubject?: string }; // อีเมลถึงลูกค้า (เจ้าของได้แจ้งเตือนทาง Telegram)
 };
 
 export type MarkPaidResult =

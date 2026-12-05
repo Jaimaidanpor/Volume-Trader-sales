@@ -24,12 +24,13 @@ const env = {
   SLIPOK_LOG: "1",
   RECEIVER_NAMES: "ทดสอบ ร,TEST R",
   RECEIVER_ACCOUNT_NO: "1234567890",
-  OWNER_EMAIL: "owner@example.com",
   PAID_ACCESS_URL: "https://discord.gg/example-invite",
   PAID_ACCESS_LABEL: "เข้ากลุ่ม Discord ของคอร์ส",
   NEXT_PUBLIC_SITE_URL: `http://localhost:${APP_PORT}`,
   PAYMENT_TEST_AMOUNT: "",
-  TELEGRAM_BOT_TOKEN: "",
+  TELEGRAM_BOT_TOKEN: "TEST-BOT-TOKEN",
+  TELEGRAM_CHAT_ID: "123456789",
+  TELEGRAM_API_URL: `http://localhost:${MOCK_PORT}`,
   MOCK_SLIPOK_PORT: String(MOCK_PORT),
 };
 

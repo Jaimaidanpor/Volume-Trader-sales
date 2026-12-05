@@ -7,6 +7,7 @@ import { LINE_URL } from "@/lib/openLine";
 import { compressImage } from "@/lib/compressImage";
 import { fbq } from "@/components/FacebookPixel";
 import type { PublicOrder } from "@/lib/payment/types";
+import { ACCESS_FALLBACK_NOTE, VIDEO_ACCESS_NOTE } from "@/lib/payment/messages";
 import { PaymentSteps } from "@/components/payment/PaymentShell";
 
 const baht = (n: number, dec = false) =>
@@ -254,6 +255,13 @@ function QrCard({ order, onExpiresChange }: { order: PublicOrder; onExpiresChang
           ⬇️ บันทึกรูป QR
         </button>
       </div>
+
+      {/* ช่องทางสำรอง (4A): โอนผ่านเลขบัญชีเอง + แนบสลิปที่หน้า /member */}
+      <p className="mt-4 text-center text-xs text-vt-muted">
+        <Link href="/member" className="font-semibold text-vt-green underline underline-offset-2">
+          สแกนไม่ได้? โอนผ่านบัญชีแล้วแนบสลิปแทน
+        </Link>
+      </p>
     </div>
   );
 }
@@ -448,13 +456,19 @@ function SuccessView({ order, accessUrl, accessLabel }: { order: PublicOrder; ac
           >
             🚀 {accessLabel}
           </a>
-          <p className="mb-5 text-xs text-vt-muted">ส่งลิงก์นี้ไปที่อีเมล {order.emailMasked} แล้วด้วยค่ะ</p>
+          <p className="mb-4 text-xs text-vt-muted" data-testid="access-sent">
+            ส่งลิงก์นี้ไปที่อีเมล <span className="whitespace-nowrap">{order.emailMasked}</span> แล้วด้วยค่ะ
+          </p>
         </>
       ) : (
-        <p className="mb-5 text-sm leading-relaxed text-vt-muted">
-          ทีมงานจะส่งสิทธิ์เข้าเรียนไปที่อีเมล <b>{order.emailMasked}</b> ภายใน 24 ชั่วโมงค่ะ
+        <p className="mb-4 text-sm leading-relaxed text-vt-muted" data-testid="access-fallback">
+          {ACCESS_FALLBACK_NOTE}ค่ะ <span className="whitespace-nowrap">({order.emailMasked})</span>
         </p>
       )}
+
+      <p className="mb-5 rounded-xl bg-vt-ivory px-4 py-3 text-left text-sm leading-relaxed text-vt-text" data-testid="video-note">
+        📺 {VIDEO_ACCESS_NOTE}ค่ะ
+      </p>
 
       <a
         href={LINE_URL}

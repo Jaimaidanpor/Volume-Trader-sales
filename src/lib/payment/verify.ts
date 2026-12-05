@@ -3,7 +3,7 @@ import { paymentConfig, missingPaymentEnv } from "./config";
 import { getStore } from "./store";
 import { checkSlipWithSlipOk, type SlipData } from "./slipok";
 import { receiverMatches } from "./receiver";
-import { buildPaidMessages, notifyTelegram } from "./notify";
+import { buildCustomerEmail, buildOwnerPaidText, notifyTelegram } from "./notify";
 import { toPublicOrder, type PublicOrder } from "./types";
 
 export type VerifyFailCode =
@@ -147,21 +147,17 @@ export async function verifySlip(orderId: string, slipDataUrl: string): Promise<
     return fail("old_slip", "สลิปนี้เป็นรายการโอนก่อนสร้างออเดอร์ กรุณาใช้สลิปของการโอนครั้งนี้ค่ะ");
   }
 
-  const draft = { ...order, transRef: d.transRef, slipSender: partyLabel(d.sender) };
-  const msgs = buildPaidMessages({ ...draft, status: "paid" }, cfg);
+  const paidAt = new Date().toISOString();
+  const draft = { ...order, status: "paid" as const, paidAt, transRef: d.transRef, slipSender: partyLabel(d.sender) };
+  const email = buildCustomerEmail(draft, cfg);
   const paid = await store.markPaid({
     orderId: order.id,
     transRef: d.transRef,
-    paidAt: new Date().toISOString(),
+    paidAt,
     slipSender: draft.slipSender,
     slip: slipDataUrl,
-    notify: {
-      ownerEmail: cfg.ownerEmail,
-      customerSubject: msgs.customerSubject,
-      customerEmailHtml: msgs.customerEmailHtml,
-      ownerSubject: msgs.ownerSubject,
-      ownerText: msgs.ownerText,
-    },
+    // อีเมลถึงลูกค้าเท่านั้น — แจ้งเจ้าของทาง Telegram (ด้านล่าง) ไม่ส่งอีเมลแจ้งเจ้าของ
+    notify: { customerSubject: email.subject, customerEmailHtml: email.html },
   });
 
   if (!paid.ok) {
@@ -174,6 +170,8 @@ export async function verifySlip(orderId: string, slipDataUrl: string): Promise<
     return { ok: false, code: "not_found", message: "ไม่พบออเดอร์นี้ค่ะ" };
   }
 
-  await notifyTelegram(cfg, msgs.ownerText);
+  // แจ้งคุณ Big ทาง Telegram — notifyTelegram ไม่ throw; ถ้าส่งไม่ได้แค่ log ไว้ ลูกค้ายังได้ผล "ชำระสำเร็จ" ตามปกติ
+  const sent = await notifyTelegram(cfg, buildOwnerPaidText(paid.order, cfg));
+  if (!sent) console.error("owner telegram notify failed for paid order", order.id);
   return { ok: true, order: toPublicOrder(paid.order), accessUrl: cfg.access.url, accessLabel: cfg.access.label };
 }

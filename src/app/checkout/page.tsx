@@ -73,7 +73,8 @@ export default function CheckoutPage() {
 
           <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-[#CFD8D1]">
             <li className="whitespace-nowrap">🔒 ตรวจสลิปอัตโนมัติ</li>
-            <li className="whitespace-nowrap">⚡ ยืนยันทันทีหลังชำระ</li>
+            <li className="whitespace-nowrap">⚡ ยืนยันการชำระทันที</li>
+            <li className="whitespace-nowrap">💬 รับลิงก์ Discord หลังชำระ</li>
             <li className="whitespace-nowrap">📱 จ่ายได้ทุกแอปธนาคาร</li>
           </ul>
         </section>
