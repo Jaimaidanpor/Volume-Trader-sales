@@ -53,7 +53,25 @@ export const hero = {
     { label: "Delta", value: "+4,280" },
     { label: "VWAP", value: "1,842.50" },
   ],
-  bars: [35, 50, 30, 65, 45, 80, 60, 90, 70, 95, 75, 100],
+  // กราฟ "X-ray แท่งเทียน" (Footprint / Order Flow) — ตัวเลขสมมติเพื่อประกอบภาพ
+  // rows เรียงจากราคาสูง → ต่ำ, แต่ละแถว [sell lot, buy lot]
+  // ยอดรวม 4 แท่ง: Buy 7,955 / Sell 3,675 → Buy 68.4% · Sell 31.6% · Delta +4,280 (ตรงกับ metrics ด้านบน)
+  footprint: {
+    levels: 8, // จำนวนระดับราคาทั้งกราฟ (0 = ต่ำสุด)
+    candles: [
+      { high: 5, open: 4, close: 2, rows: [[180, 140], [320, 150], [410, 190], [290, 230], [120, 140]] },
+      { high: 4, open: 1, close: 3, rows: [[150, 210], [240, 380], [310, 520], [260, 300], [90, 140]] },
+      { high: 6, open: 3, close: 5, rows: [[120, 460], [210, 690], [260, 880], [180, 520], [60, 210]] },
+      { high: 7, open: 4, close: 7, rows: [[70, 420], [110, 760], [140, 940], [105, 480], [50, 195]] },
+    ] as { high: number; open: number; close: number; rows: [number, number][] }[],
+    sellLabel: "Sell (Lot)",
+    buyLabel: "Buy (Lot)",
+    deltaLabel: "Delta = Buy\u00A0−\u00A0Sell",
+    legendBuy: "ซื้อ\u2060ชนะ\u2060ขาด",
+    legendSell: "ขาย\u2060ชนะ\u2060ขาด",
+    legendPoc: "POC (Volume\u00A0สูง\u2060สุด)",
+    caption: "*ภาพ\u2060ตัวอย่าง ตัวเลข\u2060สมมติ",
+  },
   floatBadge: "16 บทเรียน • เรียนตลอดชีพ",
 };
 

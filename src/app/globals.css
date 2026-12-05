@@ -166,6 +166,8 @@
 .vt-site .anim-pulse { animation: vt-pulse-dot 1.6s ease-in-out infinite; }
 .vt-site .anim-ticker { animation: vt-ticker 40s linear infinite; }
 .vt-site .anim-rise { transform-origin: bottom; animation: vt-rise 0.9s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes vt-fp-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.vt-site .anim-fp { animation: vt-fp-in 0.45s ease-out both; } /* แถวตัวเลขกราฟ Footprint ใน hero */
 
 @media (prefers-reduced-motion: reduce) {
   .vt-site *, .vt-site *::before, .vt-site *::after {

@@ -7,6 +7,7 @@ import {
   urgency, hero, pain, solution, courses, valueStack, testimonials, offer, faq, finalCta, footer, navCta,
 } from "./data";
 import { LineLink, OfferLineLink, HeroScrollButton, Viewers, YouTubeIcon } from "./shared";
+import { FootprintChart } from "./FootprintChart";
 
 const C = {
   ink: "#0A2418",
@@ -137,11 +138,7 @@ export default function LandingPage() {
                 <p className="text-sm font-semibold tracking-wide text-[#F3E7C6]" style={{ fontFamily: "var(--vt-font-head)" }}>{hero.cardTitle}</p>
                 <span className="rounded-full bg-[#D9B565] px-3 py-1 text-xs font-bold text-[#0A2418]">{DISCOUNT_BADGE}</span>
               </div>
-              <div className="flex h-28 items-end gap-1.5" aria-hidden>
-                {hero.bars.map((h, i) => (
-                  <div key={i} className="anim-rise flex-1 rounded-t-sm" style={{ height: `${h}%`, animationDelay: `${i * 50}ms`, background: h > 75 ? "linear-gradient(to top,#B8923F,#F0D893)" : "linear-gradient(to top,#1F6B3F,#4FA36F)" }} />
-                ))}
-              </div>
+              <FootprintChart />
               <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-[#D9B565]/20">
                 {hero.metrics.map((m) => (
                   <div key={m.label} className="bg-[#0C2A1C] px-4 py-3">
