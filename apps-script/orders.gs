@@ -13,12 +13,17 @@
  *                 ถ้าไม่ตั้ง จะใช้ Sheet ที่สคริปต์ผูกอยู่ (กรณีวางโค้ดใน Extensions → Apps Script ของ Sheet)
  *   SECRET      = รหัสลับยาว ๆ ค่าเดียวกับ ORDERS_SCRIPT_SECRET ใน Vercel
  *   FOLDER_ID   = (ไม่บังคับ) ไอดีโฟลเดอร์ Drive เก็บสลิป — ใช้โฟลเดอร์สลิปเดิมของ /member ได้
+ *   COURSE_FOLDER_ID = (ไม่บังคับ) ไอดีโฟลเดอร์คอร์สเรียนใน Drive — จ่ายสำเร็จแล้วแชร์ให้อีเมลลูกค้าเป็น "ผู้มีสิทธิ์ดู" อัตโนมัติ
+ *                 (Google ส่งอีเมลแจ้งการแชร์ให้ลูกค้าเอง) ไม่ตั้ง = ข้ามการแชร์ ทีมงานเพิ่มเอง
  * ดูขั้นตอนทั้งหมดใน PAYMENT_SETUP.md (ขั้นที่ 2)
  */
 
 var SHEET_NAME = "Orders";
 var COLS = ["id", "createdAt", "courseId", "courseName", "amount", "name", "email", "contact",
-            "status", "qrExpiresAt", "attempts", "paidAt", "transRef", "slipSender", "slipUrl"];
+            "status", "qrExpiresAt", "attempts", "paidAt", "transRef", "slipSender", "slipUrl",
+            // คอลัมน์ใหม่ต่อท้ายเท่านั้น (แถวเก่าเว้นว่างได้) — ห้ามสลับลำดับคอลัมน์เดิม
+            "accessStatus", "accessFolderUrl"];
+var FOLDER_PLACEHOLDER = "__COURSE_FOLDER_URL__"; // ต้องตรงกับ COURSE_FOLDER_PLACEHOLDER ในเว็บ (store.ts)
 var SLIP_FOLDER = "Volume Trader - สลิปออเดอร์";
 
 function doPost(e) {
@@ -63,7 +68,18 @@ function sheet_() {
     // เก็บทุกช่องเป็นข้อความ กันเบอร์โทรขึ้นต้น 0 หาย / วันที่ถูกแปลง
     sh.getRange(1, 1, sh.getMaxRows(), COLS.length).setNumberFormat("@");
   }
+  ensureColumns_(sh);
   return sh;
+}
+
+// แท็บ Orders ที่สร้างไว้ก่อนมีคอลัมน์ใหม่: เติมหัวคอลัมน์ที่ขาดต่อท้าย (ไม่ย้ายคอลัมน์เดิม)
+function ensureColumns_(sh) {
+  if (sh.getMaxColumns() < COLS.length) sh.insertColumnsAfter(sh.getMaxColumns(), COLS.length - sh.getMaxColumns());
+  var last = sh.getLastColumn();
+  if (last < COLS.length) {
+    sh.getRange(1, last + 1, 1, COLS.length - last).setValues([COLS.slice(last)]);
+    sh.getRange(1, last + 1, sh.getMaxRows(), COLS.length - last).setNumberFormat("@");
+  }
 }
 
 function findRow_(sh, col, value) {
@@ -145,6 +161,15 @@ function markPaid_(d) {
   } finally { lock.releaseLock(); }
 
   // งานที่ช้า ทำหลังปลดล็อก (ถ้าพลาดก็ไม่กระทบสถานะ paid)
+  // 1) แชร์โฟลเดอร์คอร์สให้อีเมลลูกค้า — ทำครั้งเดียวต่อออเดอร์ (ออเดอร์ที่จ่ายแล้วจะไม่มาถึงตรงนี้อีก)
+  var grant = grantCourseAccess_(o.email);
+  o.accessStatus = grant.status === "failed" ? "failed: " + grant.error : grant.status;
+  o.accessFolderUrl = grant.folderUrl || "";
+  try {
+    var c0 = COLS.indexOf("accessStatus") + 1;
+    sh.getRange(row, c0, 1, 2).setNumberFormat("@").setValues([[o.accessStatus, o.accessFolderUrl]]);
+  } catch (err) { console.error("write access status failed", err); }
+
   try {
     if (d.slip && String(d.slip).indexOf("data:image/") === 0) {
       o.slipUrl = saveSlip_(d.slip, o.id);
@@ -154,13 +179,34 @@ function markPaid_(d) {
 
   try {
     var n = d.notify || {};
-    if (n.customerEmailHtml && o.email) {
-      MailApp.sendEmail({ to: o.email, subject: n.customerSubject || "ชำระเงินสำเร็จ", htmlBody: n.customerEmailHtml, name: "Volume Trader" });
+    // เลือกฉบับตามผลแชร์จริง: แชร์สำเร็จ → ฉบับมีปุ่มโฟลเดอร์ (แทนลิงก์), ไม่งั้นฉบับปกติ
+    var html = n.customerEmailHtml;
+    if (grant.status === "granted" && n.customerEmailHtmlGranted && grant.folderUrl) {
+      html = String(n.customerEmailHtmlGranted).split(FOLDER_PLACEHOLDER).join(grant.folderUrl);
+    }
+    if (html && o.email) {
+      MailApp.sendEmail({ to: o.email, subject: n.customerSubject || "ชำระเงินสำเร็จ", htmlBody: html, name: "Volume Trader" });
     }
     // แจ้งเจ้าของทาง Telegram จากฝั่งเว็บแล้ว — ไม่ส่งอีเมลแจ้งเจ้าของ
   } catch (err) { console.error("send mail failed", err); }
 
-  return { ok: true, order: o };
+  return { ok: true, order: o, accessGrant: grant };
+}
+
+// แชร์โฟลเดอร์คอร์สให้ email เป็น Viewer — ห้าม throw (การจ่ายต้องสำเร็จเสมอ)
+// ใช้ DriveApp.addViewer: Google ส่งอีเมลแจ้งการแชร์ถึงลูกค้าให้เอง ไม่ต้องเปิด Advanced Drive Service
+function grantCourseAccess_(email) {
+  var id = (PropertiesService.getScriptProperties().getProperty("COURSE_FOLDER_ID") || "").trim();
+  if (!id) return { status: "skipped" };
+  if (!email) return { status: "failed", error: "ไม่มีอีเมล" };
+  try {
+    var folder = DriveApp.getFolderById(id);
+    folder.addViewer(String(email).trim());
+    return { status: "granted", folderUrl: folder.getUrl() };
+  } catch (err) {
+    // เช่น อีเมลที่ไม่ใช่บัญชี Google / สคริปต์ไม่มีสิทธิ์แก้ไขโฟลเดอร์
+    return { status: "failed", error: String((err && err.message) || err).slice(0, 200) };
+  }
 }
 
 function saveSlip_(dataUrl, orderId) {
@@ -200,9 +246,18 @@ function setup() {
   DriveApp.getRootFolder();
   var quota = MailApp.getRemainingDailyQuota();
 
+  // โฟลเดอร์คอร์ส: ถ้าตั้ง COURSE_FOLDER_ID ต้องเปิดได้ (ใช้สิทธิ์ Drive เดิม ไม่ขอสิทธิ์เพิ่ม)
+  var courseId = (props.getProperty("COURSE_FOLDER_ID") || "").trim();
+  var courseInfo = "(ไม่ได้ตั้ง COURSE_FOLDER_ID — จะไม่แชร์โฟลเดอร์คอร์สอัตโนมัติ)";
+  if (courseId) {
+    var course = DriveApp.getFolderById(courseId); // เปิดไม่ได้ = throw ให้เห็นใน log ทันที
+    courseInfo = course.getName() + " (" + course.getUrl() + ") — ต้องเป็นโฟลเดอร์ของบัญชีนี้ (หรือมีสิทธิ์ผู้แก้ไข) จึงจะแชร์ได้";
+  }
+
   Logger.log("✅ setup สำเร็จ");
   Logger.log("Sheet: " + ss.getName() + " | แท็บ: " + tabs.join(", ") + " | แท็บแรก (ของ /member): " + tabs[0]);
   Logger.log("แท็บออเดอร์: " + sh.getName() + " (" + Math.max(0, sh.getLastRow() - 1) + " ออเดอร์)");
   Logger.log("โฟลเดอร์สลิป: " + folderName);
+  Logger.log("โฟลเดอร์คอร์ส (แชร์อัตโนมัติ): " + courseInfo);
   Logger.log("โควตาอีเมลวันนี้เหลือ: " + quota);
 }
