@@ -19,7 +19,16 @@ const anuphan = Anuphan({
   display: "swap",
 });
 
+const SITE_URL = "https://www.volumetalkspro.com";
+const OG_IMAGE = {
+  url: "/og.png", // public/og.png 1200×630 — แท่งเทียน X-ray (ตัวเลขชุดเดียวกับ hero)
+  width: 1200,
+  height: 630,
+  alt: "VolumeTrader Pro — กราฟแท่งเทียน X-ray (Footprint) มองเห็นแรงซื้อขายจริงในทุกแท่งเทียน",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "VolumeTrader Pro — เรียนรู้การวิเคราะห์ Volume เพื่อทำกำไรในตลาดจริง",
   description:
     "คอร์สเรียนออนไลน์ด้าน Volume Trading สำหรับนักเทรดไทย เรียนรู้เทคนิคการวิเคราะห์ Volume ที่ใช้ได้จริงในตลาด Forex, Gold และหุ้นไทย โดยผู้เชี่ยวชาญมืออาชีพ",
@@ -29,8 +38,17 @@ export const metadata: Metadata = {
     title: "VolumeTrader Pro — เรียนรู้การวิเคราะห์ Volume",
     description:
       "คอร์สเรียนออนไลน์ด้าน Volume Trading สำหรับนักเทรดไทย",
+    url: SITE_URL,
+    siteName: "VolumeTrader Pro",
     locale: "th_TH",
     type: "website",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VolumeTrader Pro — เรียนรู้การวิเคราะห์ Volume",
+    description: "คอร์สเรียนออนไลน์ด้าน Volume Trading สำหรับนักเทรดไทย",
+    images: [OG_IMAGE],
   },
 };
 
